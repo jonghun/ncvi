@@ -1,6 +1,6 @@
 # ncvi (NetCDF Visualizer)
 
-`ncvi`는 네이티브 GPU(macOS Metal, Windows DirectX/WARP) 위에서 동작하는 대화형 NetCDF 시각화 도구이다. 터미널이나 탐색기에서 파일을 바로 열고 키보드만으로 다차원 격자 또는 비정형 지점 자료를 탐색한다(Zarr 형식도 지원).
+`ncvi`는 Vim 스타일 인터페이스와 GrADS식 명령 체계를 결합해 키보드만으로 운용하는 대화형 NetCDF 시각화 도구이다. macOS와 Windows에서 네이티브 앱으로 가볍게 열리며, 다차원 격자와 비정형 지점 자료를 빠르게 탐색할 수 있다(Zarr 형식도 지원).
 
 ## 배경과 설계
 

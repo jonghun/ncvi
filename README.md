@@ -1,6 +1,6 @@
 # ncvi (NetCDF Visualizer)
 
-`ncvi` is an interactive NetCDF visualizer rendered natively on the GPU (Metal on macOS, DirectX 12 / WARP on Windows). Open files straight from the terminal or file explorer, then navigate multidimensional grids and unstructured point datasets from the keyboard (Zarr is also supported).
+`ncvi` is a keyboard-only NetCDF visualizer that pairs a Vim-style interface with GrADS-like commands. Built as a fast native app for macOS and Windows, it lets you inspect multidimensional grids and unstructured point datasets straight from the terminal or file explorer (Zarr is also supported).
 
 ## Background and Design
 
