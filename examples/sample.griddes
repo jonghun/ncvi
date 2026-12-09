@@ -1,0 +1,11 @@
+# Sample CDO griddes file referenced by examples/sample_overlay.toml
+gridtype  = lonlat
+xsize     = 128
+ysize     = 96
+xfirst    = 115.0
+xinc      = 0.25
+yfirst    = 24.0
+yinc      = 0.25
+xunits    = degree_east
+yunits    = degree_north
+proj_params = "+proj=longlat +datum=WGS84 +no_defs"

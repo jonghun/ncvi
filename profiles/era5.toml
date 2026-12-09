@@ -1,0 +1,80 @@
+# Sample experimental profile for ECMWF ERA5 / ERA5-Land (copy to ~/.config/ncvi/profiles/ to customize).
+
+version = 1
+description = "Sample profile: ECMWF ERA5 / ERA5-Land reanalysis (valid_time/time, pressure_level/level)"
+
+[dataset]
+concat_axis = "auto"
+duplicate_time = "last"
+
+[axes.t]
+dim = ["valid_time", "time"]
+
+[axes.z]
+dim = ["pressure_level", "level"]
+positive = "down"
+
+[axes.y]
+dim = ["latitude", "lat"]
+
+[axes.x]
+dim = ["longitude", "lon"]
+
+[grid]
+grid_type = "regular_lat_lon"
+
+[variables.expver]
+is_coordinate = true
+
+[variables.t2m]
+alias = "temp2m"
+long_name = "2-metre Temperature"
+
+[variables.d2m]
+alias = "dew2m"
+long_name = "2-metre Dewpoint Temperature"
+
+[variables.u10]
+alias = "u"
+long_name = "10-metre U Wind Component"
+
+[variables.v10]
+alias = "v"
+long_name = "10-metre V Wind Component"
+
+[variables.tp]
+alias = "precip"
+long_name = "Total Precipitation"
+valid_min = 0.0
+
+[variables.msl]
+alias = "mslp"
+long_name = "Mean Sea Level Pressure"
+
+[variables.sp]
+alias = "psfc"
+long_name = "Surface Pressure"
+
+[variables.ssrd]
+alias = "swdown"
+long_name = "Surface Solar Radiation Downwards"
+valid_min = 0.0
+
+[variables.z]
+alias = "geopot"
+long_name = "Geopotential"
+
+[variables.t]
+alias = "temp"
+long_name = "Temperature"
+
+[variables.q]
+alias = "shum"
+long_name = "Specific Humidity"
+
+[variables.r]
+alias = "rh"
+long_name = "Relative Humidity"
+
+[defaults]
+colormap = "viridis"

@@ -1,0 +1,8 @@
+# Dependency build scripts (netcdf-sys) run before ncvi/build.rs; source scripts/macos-env.sh
+# before dynamic Homebrew builds on macOS, or build with --features netcdf-static.
+
+[target.aarch64-apple-darwin]
+rustflags = [
+    # Pin Apple Silicon baseline to M1 so release binaries built on M3/M4 never emit SIGILL on M1/M2.
+    "-C", "target-cpu=apple-m1",
+]

@@ -1,0 +1,70 @@
+[package]
+name = "ncvi"
+version = "0.3.0"
+authors = ["Jonghun Jin <jonghunjin@gmail.com>"]
+edition = "2024"
+rust-version = "1.91"
+description = "Native GPU interactive viewer (macOS Metal / Windows DirectX 12) for NetCDF and Zarr meteorological and climate datasets"
+license = "GPL-3.0-only"
+readme = "README.md"
+build = "build.rs"
+
+[features]
+default = ["netcdf-backend", "zarr-backend"]
+netcdf-backend = ["dep:netcdf"]
+# Compiles netcdf-c and hdf5 from source via CMake for standalone redistribution.
+netcdf-static = ["netcdf-backend", "netcdf/static"]
+zarr-backend = ["dep:zarrs"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.1"
+netcdf = { version = "0.12", optional = true }
+zarrs = { version = "0.23", features = ["filesystem"], optional = true }
+lru = "0.19"
+wgpu = "30.0"
+winit = "0.30"
+fontdue = "0.9"
+bytemuck = { version = "1.25", features = ["derive"] }
+pollster = "1.0"
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[target.'cfg(not(target_os = "windows"))'.dependencies]
+clap = { version = "4.6", features = ["derive"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.5"
+objc2-app-kit = { version = "0.2", default-features = false, features = ["NSApplication", "NSAttributedString", "NSColor", "NSFont", "NSImage", "NSMenu", "NSMenuItem", "NSParagraphStyle", "NSResponder", "NSText"] }
+objc2-foundation = { version = "0.2", default-features = false, features = ["NSArray", "NSAttributedString", "NSBundle", "NSDictionary", "NSObject", "NSString", "NSURL"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_UI_Controls",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

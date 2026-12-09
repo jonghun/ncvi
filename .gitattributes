@@ -1,0 +1,24 @@
+# Normalize text files to LF across macOS and Windows checkouts
+* text=auto eol=lf
+
+# Windows PowerShell, batch scripts, and Win32 resource files use CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.rc text eol=crlf
+*.manifest text eol=crlf
+
+# Explicitly mark Unix shell scripts as LF
+*.sh text eol=lf
+
+# Binary assets (never perform line-ending conversion or text diffs)
+*.bin binary
+*.ttf binary
+*.otf binary
+*.ttc binary
+*.ico binary
+*.icns binary
+*.rgba binary
+*.png binary
+*.jpg binary
+*.jpeg binary

@@ -1,0 +1,38 @@
+# Rust build & release packaging outputs
+/target/
+/dist/
+**/*.rs.bk
+*.pdb
+*.res
+
+# Local workspace symlinks and internal developer design docs
+/dev-docs/
+/data
+/etc
+/foundation
+
+# Local scientific datasets (avoid committing large binary data files)
+*.nc
+*.nc4
+*.cdf
+*.zarr/
+*.h5
+*.hdf5
+*.grib
+*.grib2
+*.grb
+
+# Python caches (scripts/*.py)
+__pycache__/
+*.py[cod]
+
+# OS and editor metadata (macOS & Windows)
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

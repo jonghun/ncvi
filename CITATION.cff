@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "ncvi: Native GPU Interactive Viewer for NetCDF and Zarr Datasets"
+message: "If you use ncvi in your research or operational workflow, please cite it using the metadata below."
+type: software
+version: "0.3.0"
+date-released: "2026-12-08"
+license: GPL-3.0-only
+authors:
+  - family-names: "Jin"
+    given-names: "Jonghun"
+    email: "jonghunjin@gmail.com"
+repository-code: "https://github.com/jonghun/ncvi"
+keywords:
+  - netcdf
+  - zarr
+  - meteorology
+  - climate
+  - visualization
+  - macos
+  - windows
+  - metal
+  - directx-12
+  - rust

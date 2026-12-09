@@ -1,0 +1,79 @@
+name: Package macOS Client
+
+on:
+  push:
+    tags:
+      - 'macos-v*'
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Optional override version string (defaults to Cargo.toml)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    env:
+      CARGO_TERM_COLOR: always
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo registry and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Install NetCDF and HDF5 via Homebrew
+        run: brew install netcdf hdf5 pkg-config
+
+      - name: Configure version environment
+        run: |
+          if [[ -n "${{ inputs.release_version }}" ]]; then
+            echo "NCVI_BUILD_VERSION=${{ inputs.release_version }}" >> "$GITHUB_ENV"
+          elif [[ "${GITHUB_REF_NAME}" =~ ^macos-v(.+)$ ]]; then
+            echo "NCVI_BUILD_VERSION=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run Clippy and integration tests
+        run: |
+          source scripts/macos-env.sh
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
+      - name: Package macOS .app, .dmg, and .tar.gz
+        run: ./scripts/package-macos.sh
+
+      - name: Upload macOS distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ncvi-macos-arm64
+          path: |
+            dist/ncvi-*-macos-*.dmg
+            dist/ncvi-*-macos-*.tar.gz
+            dist/SHA256SUMS-macos.txt
+
+      - name: Publish GitHub Release for macos-v* tags
+        if: startsWith(github.ref, 'refs/tags/macos-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/ncvi-*-macos-*.dmg
+            dist/ncvi-*-macos-*.tar.gz
+            dist/SHA256SUMS-macos.txt

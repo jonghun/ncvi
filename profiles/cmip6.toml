@@ -1,0 +1,68 @@
+# Sample experimental profile for CMIP6 archives (copy to ~/.config/ncvi/profiles/ to customize).
+# Leaves calendar and units unset so per-model calendars (standard, noleap, 360_day)
+# and downscaled units remain intact.
+
+version = 1
+description = "Sample profile: CMIP6 multi-model archives (1e20 fill, auto-ensemble/buffers, mixed-calendar safe)"
+
+[dataset]
+concat_axis = "auto"
+
+[axes.t]
+dim = "time"
+
+[axes.z]
+dim = ["plev", "lev"]
+positive = "down"
+
+[axes.y]
+dim = ["lat", "latitude", "j", "rlat"]
+
+[axes.x]
+dim = ["lon", "longitude", "i", "rlon"]
+
+[grid]
+grid_type = "regular_lat_lon"
+
+[variables.tas]
+alias = "tmean"
+long_name = "Near-Surface Air Temperature"
+fill_value = 1.0e20
+
+[variables.tasmin]
+alias = "tmin"
+long_name = "Daily Minimum Near-Surface Air Temperature"
+fill_value = 1.0e20
+
+[variables.tasmax]
+alias = "tmax"
+long_name = "Daily Maximum Near-Surface Air Temperature"
+fill_value = 1.0e20
+
+[variables.pr]
+alias = "precip"
+long_name = "Precipitation"
+fill_value = 1.0e20
+
+[variables.sfcWind]
+alias = "wind"
+long_name = "Near-Surface Wind Speed"
+fill_value = 1.0e20
+
+[variables.rsds]
+alias = "swdown"
+long_name = "Surface Downwelling Shortwave Radiation"
+fill_value = 1.0e20
+
+[variables.hurs]
+alias = "rh"
+long_name = "Near-Surface Relative Humidity"
+fill_value = 1.0e20
+
+[variables.psl]
+alias = "mslp"
+long_name = "Sea Level Pressure"
+fill_value = 1.0e20
+
+[defaults]
+colormap = "viridis"

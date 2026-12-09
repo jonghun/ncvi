@@ -1,0 +1,164 @@
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+============================================
+
+ncvi is licensed under the GNU General Public License v3.0 only (GPL-3.0-only).
+See the LICENSE file in the root of this distribution for the full GPL-3.0 text.
+Complete Corresponding Source (including all Rust source files, Cargo manifests,
+build scripts, asset generators, and packaging scripts) is publicly available at
+https://github.com/jonghun/ncvi under the release tag matching each binary build
+(macos-v* / windows-v*).
+
+Binary and source distributions of ncvi link against or incorporate third-party
+open-source components under GPL-3.0-compatible permissive licenses. Their
+copyright notices and license terms are reproduced below.
+
+-------------------------------------------------------------------------------
+1. Unidata NetCDF-C Library (libnetcdf)
+-------------------------------------------------------------------------------
+Copyright 2018, University Corporation for Atmospheric Research/Unidata.
+Portions of this software were developed by the Unidata Program at the
+University Corporation for Atmospheric Research.
+
+Access and use of this software shall impose the following obligations and
+understandings on the user. The user is granted the right, without any fee or
+cost, to use, copy, modify, alter, enhance and distribute this software, and
+any derivative works thereof, and its supporting documentation for any purpose
+whatsoever, provided that this entire notice appears in all copies of the
+software, derivative works and supporting documentation. Further, UCAR requests
+that the user credit UCAR/Unidata in any publications that result from the use
+of this software or in any product that includes this software, although this
+is not an obligation. The names UCAR and/or Unidata, however, may not be used
+in any advertising or publicity to endorse or promote any products or commercial
+entity unless specific written permission is obtained from UCAR/Unidata. The
+user also understands that UCAR/Unidata is not obligated to provide the user
+with any support, consulting, training or assistance of any kind with regard to
+the use, operation and performance of this software nor to provide the user
+with any updates, revisions, new versions or "bug fixes."
+
+THIS SOFTWARE IS PROVIDED BY UCAR/UNIDATA "AS IS" AND ANY EXPRESS OR IMPLIED
+WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO
+EVENT SHALL UCAR/UNIDATA BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL
+DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING
+OUT OF OR IN CONNECTION WITH THE ACCESS, USE OR PERFORMANCE OF THIS SOFTWARE.
+
+-------------------------------------------------------------------------------
+2. HDF5 (Hierarchical Data Format 5) Software Library and Utilities (libhdf5)
+-------------------------------------------------------------------------------
+Copyright (C) 2006-2024, The HDF Group.
+Copyright (C) 1998-2006, The Board of Trustees of the University of Illinois.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted for any purpose (including commercial purposes)
+provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions, and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions, and the following disclaimer in the documentation
+   and/or materials provided with the distribution.
+3. Neither the name of The HDF Group, the name of the University, nor the
+   name of any Contributor may be used to endorse or promote products derived
+   from this software without specific prior written permission from
+   The HDF Group, the University, or the Contributor, respectively.
+
+DISCLAIMER:
+THIS SOFTWARE IS PROVIDED BY THE HDF GROUP AND THE CONTRIBUTORS "AS IS" WITH
+NO WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED. IN NO EVENT SHALL THE
+HDF GROUP OR THE CONTRIBUTORS BE LIABLE FOR ANY DAMAGES SUFFERED BY THE USERS
+ARISING OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+-------------------------------------------------------------------------------
+3. Compression & Transport Codecs (zlib, libaec, Zstandard, LZ4, c-blosc, curl)
+-------------------------------------------------------------------------------
+zlib:
+  Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler.
+  Provided under the zlib License.
+
+libaec / libsz (Deutsches Klimarechenzentrum DKRZ):
+  Copyright (C) 2012-2024 Mathis Rosenhauer, Moritz Hanke, Joerg Behrens (DKRZ).
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted under the BSD 2-Clause License.
+
+Zstandard (libzstd):
+  Copyright (C) Meta Platforms, Inc. and affiliates. All rights reserved.
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted under the BSD 3-Clause License.
+
+LZ4 Library (liblz4):
+  Copyright (C) 2011-2024 Yann Collet. All rights reserved.
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted under the BSD 2-Clause License.
+
+c-blosc (Blosc meta-compressor):
+  Copyright (C) 2009-2018 Francesc Alted <francesc@blosc.org>
+  Copyright (C) 2019-present The Blosc Development Team <blosc@blosc.org>
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted under the BSD 3-Clause License.
+
+libcurl (when transitively linked by NetCDF-C builds):
+  Copyright (C) 1996-2024 Daniel Stenberg, <daniel@haxx.se>, and many
+  contributors. Provided under the curl License (MIT/X derivative).
+
+-------------------------------------------------------------------------------
+4. DejaVu Fonts (DejaVuSansMono.ttf)
+-------------------------------------------------------------------------------
+Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved.
+DejaVu changes are in public domain.
+
+Bitstream Vera Fonts Copyright:
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+the fonts accompanying this license ("Fonts") and associated documentation files
+(the "Font Software"), to reproduce and distribute the Font Software, including
+without limitation the rights to use, copy, modify, merge, publish, distribute,
+and/or sell copies of the Font Software, and to permit persons to whom the Font
+Software is furnished to do so, subject to the following conditions:
+- The above copyright and trademark notices and this permission notice shall be
+  included in all copies of one or more of the Font Software typefaces.
+- The Font Software may not be sold as a standalone font package.
+
+-------------------------------------------------------------------------------
+5. Natural Earth Vector Map Data (assets/coastlines.bin)
+-------------------------------------------------------------------------------
+Made with Natural Earth (https://www.naturalearthdata.com/).
+Free vector and raster map data at 1:10m, 1:50m, and 1:110m scales.
+
+All versions of Natural Earth raster + vector map data found on the Natural
+Earth website are in the public domain (CC0). You may use the maps in any
+manner, including modifying the content and design, electronic dissemination,
+and offset printing.
+
+-------------------------------------------------------------------------------
+6. Rust Crate Dependencies
+-------------------------------------------------------------------------------
+ncvi uses the following Rust crates under permissive GPL-3.0-compatible
+licenses (MIT, Apache-2.0, BSD, and/or Zlib):
+
+- anyhow (MIT OR Apache-2.0)
+- bytemuck (Zlib OR Apache-2.0 OR MIT)
+- clap (MIT OR Apache-2.0)
+- fontdue (MIT OR Apache-2.0 OR Zlib)
+- lru (MIT)
+- netcdf / netcdf-sys (MIT OR Apache-2.0)
+- pollster (Apache-2.0 OR MIT)
+- serde / serde_json (MIT OR Apache-2.0)
+- thiserror (MIT OR Apache-2.0)
+- toml (MIT OR Apache-2.0)
+- tracing / tracing-subscriber (MIT)
+- wgpu (MIT OR Apache-2.0)
+- windows (MIT OR Apache-2.0)
+- winit (Apache-2.0)
+- zarrs (MIT OR Apache-2.0)
+
+-------------------------------------------------------------------------------
+7. Operating System & Compiler Runtime Libraries (GPLv3 Section 1 Exception)
+-------------------------------------------------------------------------------
+Windows portable archives may accompany the executable with unmodified Microsoft
+Visual C++ Redistributable runtime libraries (vcruntime140.dll,
+vcruntime140_1.dll, msvcp140.dll), Copyright (C) Microsoft Corporation. Under
+Section 1 and Section 6 of the GNU General Public License v3.0, standard
+compiler and operating-system runtime components qualify as System Libraries and
+are excluded from Corresponding Source requirements.

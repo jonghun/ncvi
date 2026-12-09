@@ -1,0 +1,47 @@
+# Reusable base profile for WRF-ARW / climate regional model outputs.
+# Inherited by dataset-specific descriptors via `extends = "profiles/wrf_base.toml"`.
+
+version = 1
+
+[dataset]
+format = "netcdf"
+
+[axes.t]
+dim = "Time"
+calendar = "noleap"
+
+[axes.z]
+dim = "bottom_top"
+positive = "up"
+units = "model_level"
+
+[axes.y]
+dim = "south_north"
+
+[axes.x]
+dim = "west_east"
+
+[grid]
+grid_type = "projected"
+lon_var = "XLONG"
+lat_var = "XLAT"
+lon_convention = "pm180"
+
+[variables.T2]
+alias = "t2m"
+long_name = "2-m Air Temperature"
+units = "K"
+missing_value = -9999.0
+
+[variables.U]
+alias = "u"
+stagger_axis = "x"
+units = "m s-1"
+
+[variables.V]
+alias = "v"
+stagger_axis = "y"
+units = "m s-1"
+
+[defaults]
+colormap = "viridis"

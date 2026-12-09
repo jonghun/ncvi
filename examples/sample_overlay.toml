@@ -1,0 +1,27 @@
+# Sample dataset-specific partial overlay demonstrating:
+# 1. Profile inheritance (`extends`)
+# 2. External CDO `griddes` reference (`griddes_file`)
+# 3. Partial variable patching (missing_value, scale_factor, add_offset)
+
+version = 1
+extends = "profiles/wrf_base.toml"
+
+[dataset]
+title = "East Asia High-Res Forecast Case"
+
+[grid]
+griddes_file = "sample.griddes"
+
+[variables.U]
+missing_value = -9999.0
+scale_factor = 1.0
+add_offset = 0.0
+
+[variables.RAINNC]
+alias = "rain"
+units = "mm"
+valid_min = 0.0
+
+[defaults]
+variable = "T2"
+colormap = "rdbu"

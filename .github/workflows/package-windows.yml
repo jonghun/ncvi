@@ -1,0 +1,98 @@
+name: Package Windows Client
+
+on:
+  push:
+    tags:
+      - 'windows-v*'
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Optional override version string (defaults to Cargo.toml)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      CARGO_TERM_COLOR: always
+      VCPKG_ROOT: C:\vcpkg
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo registry and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Cache vcpkg NetCDF and HDF5 packages
+        uses: actions/cache@v4
+        with:
+          path: C:\vcpkg\installed\x64-windows
+          key: vcpkg-netcdf-hdf5-x64-windows-v1
+
+      - name: Install NetCDF-C and HDF5 via vcpkg
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\vcpkg\installed\x64-windows\lib\netcdf.lib")) {
+            C:\vcpkg\vcpkg.exe install netcdf-c:x64-windows hdf5:x64-windows
+          }
+
+      - name: Configure environment variables
+        shell: pwsh
+        run: |
+          $vcpkg = "C:\vcpkg\installed\x64-windows"
+          "VCPKG_ROOT=C:\vcpkg" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "NETCDF_DIR=$vcpkg" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "HDF5_DIR=$vcpkg" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "HDF5_USE_FILE_LOCKING=FALSE" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "$vcpkg\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+          if ("${{ inputs.release_version }}" -ne "") {
+            "NCVI_BUILD_VERSION=${{ inputs.release_version }}" | Out-File -FilePath $env:GITHUB_ENV -Append
+          } elseif ($env:GITHUB_REF_NAME -match '^windows-v(.+)$') {
+            "NCVI_BUILD_VERSION=$($Matches[1])" | Out-File -FilePath $env:GITHUB_ENV -Append
+          }
+
+      - name: Run Clippy (strict warnings-as-errors)
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run unit and integration tests
+        run: cargo test
+
+      - name: Package portable Windows archive
+        shell: pwsh
+        run: pwsh -File scripts/package-windows.ps1
+
+      - name: Upload Windows distribution artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ncvi-windows-x86_64
+          path: |
+            dist/ncvi-*-windows-x86_64.zip
+            dist/SHA256SUMS-windows.txt
+
+      - name: Publish GitHub Release for windows-v* tags
+        if: startsWith(github.ref, 'refs/tags/windows-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/ncvi-*-windows-x86_64.zip
+            dist/SHA256SUMS-windows.txt

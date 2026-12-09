@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ncvi 0.3.0 Reference Manual (macOS)</title>
+  <meta name="description" content="ncvi 0.3.0 — Complete reference manual for the macOS Metal GPU interactive NetCDF and Zarr viewer">
+  <style>
+    :root {
+      --bg: #fcfcfb;
+      --bg-sidebar: #f4f4f1;
+      --bg-surface: #f6f6f3;
+      --bg-code: #efefeb;
+      --bg-pre: #1d2024;
+      --fg-pre: #e6e8eb;
+      --fg: #1b1d1f;
+      --fg-muted: #575c62;
+      --fg-subtle: #767c84;
+      --border: #deded9;
+      --border-strong: #c7c7c0;
+      --accent: #1d5687;
+      --accent-soft: #e7eff6;
+      --kbd-bg: #fafaf8;
+      --kbd-border: #c9c9c2;
+      --warn-bg: #fbf5e8;
+      --warn-border: #dfc58c;
+      --sidebar-w: 276px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #141618;
+        --bg-sidebar: #191c1f;
+        --bg-surface: #1d2024;
+        --bg-code: #23272c;
+        --bg-pre: #0f1113;
+        --fg-pre: #e2e5e9;
+        --fg: #e3e5e8;
+        --fg-muted: #a0a6ae;
+        --fg-subtle: #7c838d;
+        --border: #2a2e33;
+        --border-strong: #3a4047;
+        --accent: #6cb0eb;
+        --accent-soft: #1b2a38;
+        --kbd-bg: #202429;
+        --kbd-border: #3b4149;
+        --warn-bg: #262116;
+        --warn-border: #5c4b25;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #141618;
+      --bg-sidebar: #191c1f;
+      --bg-surface: #1d2024;
+      --bg-code: #23272c;
+      --bg-pre: #0f1113;
+      --fg-pre: #e2e5e9;
+      --fg: #e3e5e8;
+      --fg-muted: #a0a6ae;
+      --fg-subtle: #7c838d;
+      --border: #2a2e33;
+      --border-strong: #3a4047;
+      --accent: #6cb0eb;
+      --accent-soft: #1b2a38;
+      --kbd-bg: #202429;
+      --kbd-border: #3b4149;
+      --warn-bg: #262116;
+      --warn-border: #5c4b25;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 15.5px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      line-height: 1.64;
+      -webkit-font-smoothing: antialiased;
+      overflow-wrap: anywhere;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 1.25rem 1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--fg);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+    }
+
+    .sidebar-controls {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .filter-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.38rem 0.55rem;
+      font-size: 0.82rem;
+      font-family: var(--font-sans);
+      color: var(--fg);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+    }
+
+    .filter-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    .theme-btn {
+      padding: 0.36rem 0.52rem;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      color: var(--fg-muted);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      color: var(--fg);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .toc-list li {
+      margin: 0.14rem 0;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 0.24rem 0.45rem;
+      border-radius: 4px;
+      color: var(--fg-muted);
+      text-decoration: none;
+    }
+
+    .toc-list a:hover {
+      color: var(--fg);
+      background: var(--bg-code);
+    }
+
+    .toc-list a.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .toc-sub {
+      list-style: none;
+      margin: 0.1rem 0 0.45rem 0.65rem;
+      padding-left: 0.5rem;
+      border-left: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .sidebar-links {
+      margin-top: auto;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+      padding: 2.5rem 3.25rem 5rem;
+      max-width: 58rem;
+    }
+
+    .doc-header {
+      padding-bottom: 1.5rem;
+      margin-bottom: 2.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-header h1 {
+      margin: 0 0 0.45rem;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .doc-lead {
+      margin: 0;
+      color: var(--fg-muted);
+      font-size: 0.97rem;
+    }
+
+    section {
+      margin-bottom: 3.2rem;
+      scroll-margin-top: 1.4rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 2.6rem 0 0.85rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.015em;
+      scroll-margin-top: 1.2rem;
+    }
+
+    h3 {
+      font-size: 1.06rem;
+      font-weight: 650;
+      margin: 1.75rem 0 0.55rem;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 1.2rem;
+    }
+
+    h4 {
+      font-size: 0.94rem;
+      font-weight: 650;
+      margin: 1.25rem 0 0.4rem;
+      color: var(--fg);
+    }
+
+    .anchor {
+      margin-left: 0.35rem;
+      color: var(--fg-subtle);
+      font-weight: 400;
+      font-size: 0.85em;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    h2:hover .anchor,
+    h3:hover .anchor {
+      opacity: 1;
+    }
+
+    p {
+      margin: 0 0 0.9rem;
+    }
+
+    ul, ol {
+      margin: 0 0 1rem;
+      padding-left: 1.4rem;
+    }
+
+    li {
+      margin-bottom: 0.32rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--bg-code);
+      padding: 0.12em 0.36em;
+      border-radius: 3px;
+    }
+
+    pre {
+      margin: 0.75rem 0 1.15rem;
+      padding: 0.9rem 1.05rem;
+      background: var(--bg-pre);
+      color: var(--fg-pre);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      line-height: 1.2;
+      padding: 0.15em 0.42em;
+      background: var(--kbd-bg);
+      border: 1px solid var(--kbd-border);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .note {
+      margin: 1rem 0 1.25rem;
+      padding: 0.78rem 1rem;
+      background: var(--bg-surface);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 4px 4px 0;
+      font-size: 0.92rem;
+    }
+
+    .note p:last-child {
+      margin-bottom: 0;
+    }
+
+    .caution {
+      margin: 1rem 0 1.25rem;
+      padding: 0.78rem 1rem;
+      background: var(--warn-bg);
+      border-left: 3px solid var(--warn-border);
+      border-radius: 0 4px 4px 0;
+      font-size: 0.92rem;
+    }
+
+    .caution p:last-child {
+      margin-bottom: 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.75rem 0 1.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+      line-height: 1.5;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.52rem 0.68rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 650;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    td code {
+      white-space: nowrap;
+    }
+
+    td.wrap-code code {
+      white-space: pre-wrap;
+    }
+
+    dl.spec-list {
+      margin: 0.5rem 0 1.2rem;
+    }
+
+    dl.spec-list dt {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 650;
+      margin-top: 0.85rem;
+      color: var(--fg);
+    }
+
+    dl.spec-list dd {
+      margin: 0.2rem 0 0.55rem 1.1rem;
+      color: var(--fg);
+    }
+
+    .doc-footer {
+      margin-top: 4rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--fg-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .mobile-toc-toggle {
+      display: none;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0.9rem 1.1rem;
+      }
+
+      .mobile-toc-toggle {
+        display: inline-block;
+        padding: 0.32rem 0.58rem;
+        font-size: 0.8rem;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--border-strong);
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      .sidebar.collapsed nav,
+      .sidebar.collapsed .sidebar-controls,
+      .sidebar.collapsed .sidebar-links {
+        display: none;
+      }
+
+      .content {
+        padding: 1.6rem 1.2rem 3.5rem;
+      }
+    }
+
+    @media print {
+      .sidebar {
+        display: none;
+      }
+
+      .content {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      pre {
+        background: #f4f4f4;
+        color: #111;
+        border: 1px solid #ccc;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      tr, pre, .note, .caution {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar collapsed" id="sidebar" aria-label="Manual Table of Contents">
+    <div class="brand">
+      <div>
+        <span class="brand-title">ncvi</span>
+        <span class="brand-ver">v0.3.0 macOS manual</span>
+      </div>
+      <button type="button" class="mobile-toc-toggle" id="tocToggle" aria-expanded="false">Menu</button>
+    </div>
+
+    <div class="sidebar-controls">
+      <input type="search" id="tocFilter" class="filter-input" placeholder="Filter sections (/)" aria-label="Filter sections">
+      <button type="button" id="themeBtn" class="theme-btn" title="Toggle light/dark theme">Theme</button>
+    </div>
+
+    <nav>
+      <ul class="toc-list" id="tocList">
+        <li>
+          <a href="#data-model">1. Data Model &amp; Formats</a>
+          <ul class="toc-sub">
+            <li><a href="#formats">NetCDF-3/4 &amp; Zarr v2/v3</a></li>
+            <li><a href="#spatial-domains">Spatial Domains</a></li>
+            <li><a href="#logical-axes">Logical Axes &amp; Slice Cache</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#cli">2. CLI &amp; Environment</a>
+          <ul class="toc-sub">
+            <li><a href="#cli-flags">Command-Line Flags</a></li>
+            <li><a href="#multifile">Multi-File Rules &amp; Buffers</a></li>
+            <li><a href="#headless-env">Headless Mode &amp; Env Vars</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#keymap">3. Window &amp; Modal Keymap</a>
+          <ul class="toc-sub">
+            <li><a href="#hud-modes">HUD &amp; Six Modes</a></li>
+            <li><a href="#keys-normal">Normal Mode Keys</a></li>
+            <li><a href="#grid-vs-point">Grids vs. Point Clouds</a></li>
+            <li><a href="#keys-visual">Visual Modes (v, V, TS v)</a></li>
+            <li><a href="#keys-split">Splits (Ctrl-W) &amp; Pane Sync</a></li>
+            <li><a href="#yank-cmdline">Yank (y) &amp; Line Editing</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#commands">4. Ex Command Reference</a>
+          <ul class="toc-sub">
+            <li><a href="#cmd-chaining">Chaining (|) &amp; Shell Pipes</a></li>
+            <li><a href="#cmd-sel">Selection (:sel &amp; :isel)</a></li>
+            <li><a href="#cmd-split">Series (:ts) &amp; Sections (:xsec)</a></li>
+            <li><a href="#cmd-set">Runtime Options (:set)</a></li>
+            <li><a href="#cmd-info">Introspection (:info &amp; :help)</a></li>
+            <li><a href="#cmd-buffers">Buffers &amp; Reload (:ls, :b, :e)</a></li>
+            <li><a href="#cmd-io">Export &amp; Unix Shell (:w, :!)</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#expressions">5. :d Expressions &amp; Reductions</a>
+          <ul class="toc-sub">
+            <li><a href="#expr-syntax">Grammar &amp; Auto-Destagger</a></li>
+            <li><a href="#expr-scalar">Scalar &amp; Meteorological Fns</a></li>
+            <li><a href="#expr-reductions">Streaming Reductions &amp; Diffs</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#coords-time-proj">6. Projections, griddes &amp; Time</a>
+          <ul class="toc-sub">
+            <li><a href="#proj-engine">Pure-Rust Projection Engine</a></li>
+            <li><a href="#cdo-griddes">External CDO griddes</a></li>
+            <li><a href="#cf-time">CF Calendars &amp; Time Formats</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#diagnostics-toml">7. Diagnostics &amp; TOML (Experimental)</a>
+          <ul class="toc-sub">
+            <li><a href="#diag-auditor">Two-Stage Metadata Auditor</a></li>
+            <li><a href="#precedence">Precedence &amp; Profile Search</a></li>
+            <li><a href="#toml-schema">TOML v1 Schema Reference</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-links">
+      <a href="../../README.md">Overview (README.md)</a>
+      <a href="USER_GUIDE.md">macOS User Guide (USER_GUIDE.md)</a>
+      <a href="../../profiles/README.md">Profiles Guide (profiles/README.md)</a>
+      <a href="ko/manual.html">한국어 매뉴얼 (Korean)</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="doc-header">
+      <h1>ncvi 0.3.0 Reference Manual (macOS)</h1>
+      <p class="doc-lead">
+        Complete specification of command-line flags, modal keybindings, Ex commands, derived expression functions, cartographic projections, climate calendars, and the TOML v1 overlay schema implemented in <code>ncvi</code> 0.3.0 for macOS. For a narrative tutorial using regional ERA5 data, see the <a href="USER_GUIDE.md">macOS User Guide</a>.
+      </p>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 1: DATA MODEL & SUPPORTED FORMATS                          -->
+    <!-- ================================================================== -->
+    <section id="data-model">
+      <h2>1. Data Model and Supported Formats <a class="anchor" href="#data-model">#</a></h2>
+      <p>
+        <code>ncvi</code> models multidimensional weather, ocean, and climate arrays not as screen pixels, but as discrete geolocated points (<code>Point</code>). Regardless of file container or horizontal topology, every dataset maps onto the same logical axes and point references, so selection, summary statistics, cross-sections, and exports work identically across regular latitude-longitude grids, curvilinear projected grids, and unstructured point clouds.
+      </p>
+
+      <h3 id="formats">1.1 Storage Backends: NetCDF-3/4 and Zarr v2/v3 <a class="anchor" href="#formats">#</a></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Format</th>
+              <th>Inputs</th>
+              <th>Automatic Decoding and Normalization</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>NetCDF-3 / NetCDF-4 / HDF5</strong></td>
+              <td><code>.nc</code>, <code>.nc4</code>, <code>.cdf</code>, HDF5-backed NetCDF files</td>
+              <td>
+                <ul>
+                  <li>Unpacks integer-packed arrays linearly via <code>raw * scale_factor + add_offset</code>.</li>
+                  <li>Normalizes samples matching <code>_FillValue</code> or <code>missing_value</code>, or falling outside <code>valid_min</code>, <code>valid_max</code>, or <code>valid_range</code>, to IEEE-754 <code>NaN</code>.</li>
+                  <li>Detects <code>[x, y]</code> spatial dimension ordering and transposes slices on read into canonical <code>[y, x]</code> row-major order.</li>
+                  <li>Decodes both 1D variable-length strings (<code>NC_STRING</code>) and 2D fixed-width character arrays (<code>NC_CHAR</code>, such as WRF <code>Times(Time, DateStrLen)</code> or station codes) into string vectors.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Zarr v2 / v3</strong></td>
+              <td><code>.zarr</code> directory stores on local filesystems</td>
+              <td>
+                <ul>
+                  <li>Implemented in pure Rust (<code>zarrs</code>), supporting Zarr v2 (<code>.zgroup</code>, <code>.zarray</code>, <code>.zattrs</code>), consolidated metadata (<code>.zmetadata</code>), and Zarr v3 (<code>zarr.json</code>).</li>
+                  <li>Resolves dimension names from Zarr v3 <code>dimension_names</code> as well as xarray-convention <code>_ARRAY_DIMENSIONS</code> attributes.</li>
+                  <li>Reads only chunks intersecting the requested 2D slice, applying <code>fill_value</code>, <code>scale_factor</code>, and <code>add_offset</code> under the same rules as NetCDF.</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="spatial-domains">1.2 Three Spatial Domains (<code>SpatialDomain</code>) <a class="anchor" href="#spatial-domains">#</a></h3>
+      <p>
+        On open, horizontal coordinates resolve into one of three domain representations. When a dataset contains variables on multiple grids (such as staggered wind faces alongside mass centers), the first plottable variable defines the primary domain while each variable retains its own dimension mapping.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Domain Variant</th>
+              <th>Representation</th>
+              <th>Typical Datasets and Coordinate Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Regular2D</code></td>
+              <td>1D longitude <code>lon[nx]</code> × 1D latitude <code>lat[ny]</code></td>
+              <td>
+                ERA5, regular CMIP6 grids, Gaussian grids. Descending latitude arrays (<code>y_descending</code>, north-to-south) are oriented north-up in GPU vertex coordinates and screen cursor motions without copying or reversing memory, preserving native <code>(i, j)</code> file indices. Longitude queries wrap cleanly between <code>-180..180°</code> and <code>0..360°</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><code>Curvilinear2D</code></td>
+              <td>2D longitude <code>lon[ny, nx]</code> and latitude <code>lat[ny, nx]</code></td>
+              <td>
+                WRF (<code>XLONG</code>/<code>XLAT</code>), tripolar ocean grids, geostationary satellite views (GK2A, Himawari, GOES), and projected 1D <code>(x, y)</code> grids inverted through the built-in projection engine. Coordinate queries locate the cell minimizing spherical distance.
+              </td>
+            </tr>
+            <tr>
+              <td><code>Unstructured1D</code></td>
+              <td>1D longitude <code>lon[np]</code>, latitude <code>lat[np]</code>, optional <code>ids[np]</code></td>
+              <td>
+                Unstructured global atmospheric meshes (KIM <code>ncol</code>, MPAS <code>nCells</code>, ICON) and surface observation networks (AWS/ASOS stations). Rendered as instanced GPU SDF discs; cursor motion, rubber-band selection, and cross-section interpolation operate directly in geographic coordinates.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        When a dataset resolves to valid geographic <code>(lon, lat)</code> coordinates in degrees under any of these three domains, <code>ncvi</code> projects embedded Natural Earth coastlines (<code>1:110m</code>, <code>1:50m</code>, <code>1:10m</code>) and latitude/longitude graticules onto the map canvas automatically. Datasets that fall back to <code>IndexOnly2D</code> (including unprojected Cartesian <code>x</code>/<code>y</code> grids without geographic coordinates) suppress coastlines and graticules completely.
+      </p>
+
+      <h3 id="logical-axes">1.3 Six Logical Axes and On-Demand Slice Caching <a class="anchor" href="#logical-axes">#</a></h3>
+      <p>
+        Every variable dimension maps to at most six logical axes: time (<code>t</code>), vertical (<code>z</code>), meridional/row (<code>y</code>), zonal/column (<code>x</code>), ensemble (<code>e</code>), and unstructured horizontal point (<code>p</code>). Coordinate variables themselves, bounds arrays (<code>*_bnds</code>, <code>*_bounds</code>), scalar CRS variables, and variables marked <code>is_coordinate = true</code> in TOML are excluded from the plottable variable list automatically.
+      </p>
+      <ul>
+        <li><strong>Vertical orientation (<code>z_flip_top</code>):</strong> When a vertical coordinate declares <code>positive = "down"</code>—or carries pressure units (<code>Pa</code>, <code>hPa</code>, <code>mbar</code>) with values decreasing upward—<code>ncvi</code> places high pressure (e.g., <code>1000 hPa</code>) at the bottom of <code>:xsec</code> vertical sections and low pressure (<code>100 hPa</code>) at the top.</li>
+        <li><strong>Lazy loading and directional prefetch:</strong> Opening a dataset reads only metadata, coordinate vectors/arrays, and the single <code>f32</code> 2D slice at the initial <code>(var, t, z, e)</code> position. Decoded slices live in a bounded LRU cache (64 slices by default, configurable via <code>--cache-slices</code>); stepping forward or backward in time triggers background prefetching along the direction of travel.</li>
+        <li><strong>Zero-I/O GPU visual transforms:</strong> Cycling colormaps (<code>c</code>), adjusting value bounds (<code>:set scale=..</code>), rendering <code>NaN</code> cells transparently, and zooming viewports update GPU uniform buffers without re-reading disk.</li>
+      </ul>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 2: CLI & ENVIRONMENT VARIABLES                             -->
+    <!-- ================================================================== -->
+    <section id="cli">
+      <h2>2. Command-Line Interface and Environment Variables <a class="anchor" href="#cli">#</a></h2>
+
+      <pre><code>ncvi [OPTIONS] [DATASETS...]</code></pre>
+      <p>
+        <code>DATASETS</code> accepts one or more NetCDF files, Zarr directories, quoted shell globs (e.g., <code>"era5_19800[678].nc"</code>), or an executable <code>.toml</code> overlay descriptor defining <code>[dataset].files</code>. Running <code>ncvi</code> with no arguments prints usage instructions and exits.
+      </p>
+
+      <h3 id="cli-flags">2.1 Command-Line Flags <a class="anchor" href="#cli-flags">#</a></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Flag</th>
+              <th>Argument</th>
+              <th>Behavior and Default</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>-p</code>, <code>--profile</code></td>
+              <td><code>&lt;NAME|PATH&gt;</code></td>
+              <td><em>(Experimental)</em> Apply a TOML profile. Two sample profiles (<code>era5</code> and <code>cmip6</code>) are included as starting points; custom profile names (without <code>.toml</code>) or file paths are also accepted.</td>
+            </tr>
+            <tr>
+              <td><code>--list-profiles</code></td>
+              <td>none</td>
+              <td><em>(Experimental)</em> Print profile search directories in precedence order together with all discoverable profiles (user profiles and bundled samples), then exit.</td>
+            </tr>
+            <tr>
+              <td><code>-d</code>, <code>--descriptor</code></td>
+              <td><code>&lt;FILE.toml&gt;</code></td>
+              <td><em>(Experimental)</em> Apply an explicit TOML metadata overlay descriptor. When combined with <code>-p</code>, descriptor fields override profile fields.</td>
+            </tr>
+            <tr>
+              <td><code>--diagnose</code></td>
+              <td>none</td>
+              <td>Run the two-stage metadata and representative-slice consistency audit without opening a GUI window, print the report to stdout, and exit.</td>
+            </tr>
+            <tr>
+              <td><code>--json</code></td>
+              <td>none</td>
+              <td>Format <code>--diagnose</code> output as machine-readable JSON.</td>
+            </tr>
+            <tr>
+              <td><code>--emit-toml</code></td>
+              <td>none</td>
+              <td><em>(Experimental)</em> Audit the dataset, print an annotated executable TOML overlay draft (marking unresolved slots as <code>"unknown"</code>) to stdout, and exit.</td>
+            </tr>
+            <tr>
+              <td><code>-v</code>, <code>--var</code></td>
+              <td><code>&lt;NAME&gt;</code></td>
+              <td>Select the initial variable to display by raw variable name or profile <code>alias</code>.</td>
+            </tr>
+            <tr>
+              <td><code>--expr</code></td>
+              <td><code>&lt;EXPR&gt;</code></td>
+              <td>Evaluate and display an initial <code>:d</code> derived formula on startup (e.g., <code>--expr "hypot(u10, v10)"</code>). Takes precedence over <code>--var</code>.</td>
+            </tr>
+            <tr>
+              <td><code>-t</code>, <code>--time</code></td>
+              <td><code>&lt;VAL|#IDX&gt;</code></td>
+              <td>Initial time position. Physical values or ISO timestamps snap to the nearest coordinate; prefixing <code>#</code> (e.g., <code>#0</code>, <code>#12</code>) selects a 0-based index directly.</td>
+            </tr>
+            <tr>
+              <td><code>-z</code>, <code>--level</code></td>
+              <td><code>&lt;VAL|#IDX&gt;</code></td>
+              <td>Initial vertical level. Physical values (e.g., <code>850</code>) snap to the nearest level; <code>#0</code> selects a 0-based index.</td>
+            </tr>
+            <tr>
+              <td><code>-c</code>, <code>--cmd</code></td>
+              <td><code>&lt;EX_CMD&gt;</code></td>
+              <td>Run one or more Ex commands immediately after loading the initial slice. Supports <code>|</code> chaining inside each argument and multiple <code>-c</code> flags in order.</td>
+            </tr>
+            <tr>
+              <td><code>--cmap</code></td>
+              <td><code>&lt;NAME&gt;</code></td>
+              <td>Initial colormap: <code>viridis</code> (default), <code>turbo</code>, <code>rdbu</code> (aliases <code>rd_bu</code>, <code>diverging</code>), <code>plasma</code>, or <code>gray</code> (aliases <code>grey</code>, <code>grayscale</code>).</td>
+            </tr>
+            <tr>
+              <td><code>--griddes</code></td>
+              <td><code>&lt;FILE&gt;</code></td>
+              <td>Supply horizontal coordinates and/or projection parameters from an external CDO <code>griddes</code> text file.</td>
+            </tr>
+            <tr>
+              <td><code>--proj</code></td>
+              <td><code>&lt;PROJ4|EPSG&gt;</code></td>
+              <td>Override the horizontal CRS using a PROJ.4 string (e.g., <code>"+proj=lcc +lat_1=30 +lat_2=60 +lat_0=38 +lon_0=126 +R=6370000"</code>) or EPSG code (<code>EPSG:5179</code>).</td>
+            </tr>
+            <tr>
+              <td><code>--concat-axis</code></td>
+              <td><code>&lt;MODE&gt;</code></td>
+              <td>Multi-file combination mode: <code>auto</code> (default), <code>time</code> (<code>t</code>), <code>ensemble</code> (<code>ens</code>, <code>e</code>), or <code>buffers</code> (<code>buf</code>, <code>separate</code>).</td>
+            </tr>
+            <tr>
+              <td><code>--buffers</code></td>
+              <td>none</td>
+              <td>Shorthand for <code>--concat-axis buffers</code>; opens every input file as an independent Vim buffer without concatenation.</td>
+            </tr>
+            <tr>
+              <td><code>--duplicate-time</code></td>
+              <td><code>&lt;POLICY&gt;</code></td>
+              <td>Collision policy for identical timestamps during <code>time</code> concatenation: <code>last</code> (default; later file wins), <code>first</code>, <code>keep</code>, or <code>error</code>.</td>
+            </tr>
+            <tr>
+              <td><code>--cache-slices</code></td>
+              <td><code>&lt;N&gt;</code></td>
+              <td>Maximum number of decoded <code>f32</code> 2D slices retained in the LRU cache (default <code>64</code>, clamped to at least <code>1</code>).</td>
+            </tr>
+            <tr>
+              <td><code>--demo</code></td>
+              <td>none</td>
+              <td>Launch with an in-memory 4D structured meteorological dataset over East Asia.</td>
+            </tr>
+            <tr>
+              <td><code>--demo-points</code></td>
+              <td>none</td>
+              <td>Launch with an in-memory 4,096-point unstructured meteorological dataset over Korea and East Asia.</td>
+            </tr>
+            <tr>
+              <td><code>--check-only</code></td>
+              <td>none</td>
+              <td>Headless validation: open the dataset, evaluate the initial slice and any <code>-c</code> commands, print summary statistics to stdout, and exit without creating a window.</td>
+            </tr>
+            <tr>
+              <td><code>-h</code>, <code>--help</code> / <code>-V</code>, <code>--version</code></td>
+              <td>none</td>
+              <td>Print CLI usage or version, copyright, and <code>GPL-3.0-only</code> license notice, then exit.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="multifile">2.2 Multi-File Combination and Buffer Rules <a class="anchor" href="#multifile">#</a></h3>
+      <p>
+        When multiple files are passed under <code>--concat-axis auto</code> (the default), <code>ncvi</code> decides how to group them in three steps:
+      </p>
+      <ol>
+        <li><strong>Horizontal domain check:</strong> Compares domain class, grid shape (<code>nx × ny</code> or point count <code>np</code>), and bounding coordinates across all files. If any horizontal grid differs, <code>ncvi</code> refuses to regrid implicitly and opens the files as <strong>independent Vim buffers (<code>buffers</code>)</strong>.</li>
+        <li><strong>Time-span comparison:</strong> When horizontal grids match and time ranges succeed one another (or overlap only partially), files join along <strong>virtual time (<code>time</code>)</strong>. Even if files declare different CF epochs (e.g., <code>hours since 1980-07-01</code> vs. <code>hours since 1980-08-01</code>), coordinates are converted to the first file's epoch and sorted chronologically.</li>
+        <li><strong>Ensemble detection:</strong> When horizontal grids match and files share the same start timestamp and time length, they join along a <strong>virtual ensemble axis (<code>ensemble</code>, <code>e</code>)</strong>, deriving compact member labels by stripping common prefixes and suffixes from the filenames.</li>
+      </ol>
+
+      <h3 id="headless-env">2.3 Headless Batch Mode (<code>-c "... | q"</code>, <code>--check-only</code>) and Stream Conventions <a class="anchor" href="#headless-env">#</a></h3>
+      <p>
+        <code>ncvi</code> follows standard Unix stream discipline: <code>stdout</code> carries only explicitly requested output payloads (<code>--emit-toml</code>, <code>--diagnose</code>, <code>--list-profiles</code>, <code>--check-only</code>, and <code>:w -</code> / <code>:export-toml -</code>), while logs, warnings, and error messages go exclusively to <code>stderr</code>. Early downstream pipe closure (such as piping into <code>head</code>) terminates cleanly with exit status <code>0</code> rather than panicking on <code>EPIPE</code>.
+      </p>
+      <p>
+        Ending a startup <code>-c</code> pipeline with <code>q</code> (e.g., <code>-c "sel ... | ts | w - | q"</code> or <code>-c "i @vars | q"</code>) executes the commands and exits before initializing Metal or opening a window. Passing <code>--check-only</code> validates dataset loading, slice evaluation, and <code>-c</code> commands and prints a one-screen summary for CI or archive checks:
+      </p>
+      <pre><code>ncvi -p era5 era5_inst_198007.nc -c "d t2m - 273.15 | sel lon=125..130 lat=34..38.5 | ts | w - | q" | head
+ncvi -p era5 era5_inst_198007.nc --expr "anom_t(t2m)" -c "sel lon=125..130 lat=34..38.5" --check-only</code></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Environment Variable</th>
+              <th>Default Behavior and Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>NCVI_PROFILE_DIR</code></td>
+              <td>Colon-separated (<code>:</code>) list of extra directories searched first when resolving <code>-p &lt;name&gt;</code> profiles.</td>
+            </tr>
+            <tr>
+              <td><code>HDF5_USE_FILE_LOCKING</code></td>
+              <td>If unset in the environment at process start, <code>ncvi</code> sets <code>HDF5_USE_FILE_LOCKING=FALSE</code> before opening any NetCDF-4/HDF5 file. This prevents read-only open failures on network and cloud filesystems that do not support <code>flock</code> (NFS, Lustre, SMB, Google Drive). Any value explicitly set by the user is preserved.</td>
+            </tr>
+            <tr>
+              <td><code>RUST_LOG</code></td>
+              <td>Controls diagnostic logging verbosity on stderr. Defaults to <code>ncvi=warn</code>; set <code>RUST_LOG=ncvi=info</code> or <code>ncvi=debug</code> to trace cache activity and coordinate resolution.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 3: WINDOW ANATOMY & MODAL KEYMAP                           -->
+    <!-- ================================================================== -->
+    <section id="keymap">
+      <h2>3. Window Layout and Modal Keymap <a class="anchor" href="#keymap">#</a></h2>
+
+      <h3 id="hud-modes">3.1 Status Bar (HUD) and Six Interaction Modes <a class="anchor" href="#hud-modes">#</a></h3>
+      <p>
+        The window consists of the primary map canvas (or an upper map and lower time-series / cross-section split), a one-line HUD status bar, and a bottom command/search line. Multi-buffer sessions add a top tab bar showing short dataset labels. From left to right, the HUD reports:
+      </p>
+      <ul>
+        <li><strong>Mode badge and pane focus:</strong> Active mode (<code>NORMAL</code>, <code>VISUAL-BOX</code>, <code>VISUAL-XSEC</code>, <code>VISUAL-TIME</code>, <code>COMMAND</code>, or <code>SEARCH</code>) and focused split pane (<code>[MAP]</code>, <code>[TS]</code>, or <code>[XSEC]</code>).</li>
+        <li><strong>Field and non-spatial coordinates:</strong> Active variable (or <code>:d &lt;expr&gt;</code>) with units, formatted timestamp and <code>t</code> index, vertical level <code>z</code>, and ensemble member <code>e</code>.</li>
+        <li><strong>O(1) cursor probe:</strong> Grid indices <code>(i, j)</code> (or <code>#idx [station_id]</code> on unstructured domains), geographic <code>(lon, lat)</code>, and the exact <code>f32</code> sample value under the cursor.</li>
+        <li><strong>Slice summary and state flags:</strong> Current slice <code>min</code>, <code>max</code>, <code>mean</code>, and <code>NaN</code> count, along with <code>[LOCK]</code> when color bounds are frozen, <code>[DIFF]</code> when step differencing is active, and <code>sel=N</code> when a <code>PointSelection</code> is committed.</li>
+      </ul>
+
+      <h3 id="keys-normal">3.2 Normal Mode Keybindings <a class="anchor" href="#keys-normal">#</a></h3>
+      <p>
+        Motions and axis steps accept numeric count prefixes up to six digits (<code>1..999999</code>, such as <kbd>12l</kbd>, <kbd>24]</kbd>, or <kbd>3gt</kbd>). Pending counts and two-key prefixes (<kbd>g</kbd>, <kbd>Ctrl-W</kbd>) appear at the right end of the command line and clear on <kbd>Esc</kbd>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Keys</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="6"><strong>Spatial Cursor</strong></td>
+              <td><kbd>h</kbd> / <kbd>j</kbd> / <kbd>k</kbd> / <kbd>l</kbd><br>(or <kbd>←</kbd><kbd>↓</kbd><kbd>↑</kbd><kbd>→</kbd>)</td>
+              <td>Step west (<kbd>h</kbd>), south (<kbd>j</kbd>), north (<kbd>k</kbd>), or east (<kbd>l</kbd>) by <code>count</code>, clamped to the active viewport.</td>
+            </tr>
+            <tr>
+              <td><kbd>0</kbd> / <kbd>Home</kbd></td>
+              <td>Jump to the western (left) edge of the active viewport. (When digits are already pending, <kbd>0</kbd> appends digit zero to the count.)</td>
+            </tr>
+            <tr>
+              <td><kbd>$</kbd> / <kbd>End</kbd></td>
+              <td>Jump to the eastern (right) edge of the active viewport.</td>
+            </tr>
+            <tr>
+              <td><kbd>gg</kbd></td>
+              <td>Jump to the northern (top) edge of the active viewport.</td>
+            </tr>
+            <tr>
+              <td><kbd>G</kbd></td>
+              <td>Jump to the southern (bottom) edge of the active viewport.</td>
+            </tr>
+            <tr>
+              <td><kbd>M</kbd></td>
+              <td>Jump to the center of the active viewport.</td>
+            </tr>
+            <tr>
+              <td rowspan="5"><strong>Time, Level, Ensemble, Variable, Buffer</strong></td>
+              <td><kbd>]</kbd> / <kbd>[</kbd></td>
+              <td>Step time (<code>t</code>) by <code>+count</code> / <code>-count</code>.</td>
+            </tr>
+            <tr>
+              <td><kbd>Space</kbd></td>
+              <td>Toggle time playback at <code>:set fps=&lt;0.5..120&gt;</code> (default <code>8.0</code> fps), wrapping from the final step back to <code>t=0</code>.</td>
+            </tr>
+            <tr>
+              <td><kbd>}</kbd> / <kbd>{</kbd></td>
+              <td>Step vertical level (<code>z</code>) by <code>+count</code> / <code>-count</code>.</td>
+            </tr>
+            <tr>
+              <td><kbd>)</kbd> / <kbd>(</kbd></td>
+              <td>
+                <strong>Dual-role motion:</strong> Steps ensemble member (<code>e</code>) by <code>+count</code> / <code>-count</code> whenever <code>e_len &gt; 1</code>. When <code>e_len == 1</code> and multiple dataset buffers are open, switches to the next / previous dataset buffer (<code>:bn</code> / <code>:bp</code>). (When both ensemble axes and multiple buffers are active simultaneously, use <code>:bn</code>/<code>:bp</code> for buffers and <code>:sel e=..</code>/<code>:isel e=..</code> for members.)
+              </td>
+            </tr>
+            <tr>
+              <td><kbd>gt</kbd> / <kbd>gT</kbd></td>
+              <td>Cycle forward (<kbd>gt</kbd>) or backward (<kbd>gT</kbd>) through plottable variables. With a count prefix, <kbd>3gt</kbd> jumps directly to the 3rd variable (1-based).</td>
+            </tr>
+            <tr>
+              <td rowspan="5"><strong>Display &amp; Rendering Toggles</strong></td>
+              <td><kbd>c</kbd></td>
+              <td>Cycle colormap: <code>viridis</code> → <code>turbo</code> → <code>rdbu</code> → <code>plasma</code> → <code>gray</code> → <code>viridis</code>.</td>
+            </tr>
+            <tr>
+              <td><kbd>f</kbd></td>
+              <td>Toggle color-scale lock (<code>[LOCK]</code>), freezing current <code>vmin..vmax</code> across time, level, and variable changes.</td>
+            </tr>
+            <tr>
+              <td><kbd>d</kbd></td>
+              <td>Toggle step-difference display (<code>slice[t] - slice[t-1]</code>, <code>[DIFF]</code>) for inspecting hourly or daily increments of accumulated fields.</td>
+            </tr>
+            <tr>
+              <td><kbd>a</kbd></td>
+              <td>Toggle 2D canvas aspect policy between grid-proportion letterboxing (<code>fit</code>, default) and full-canvas stretch (<code>fill</code>).</td>
+            </tr>
+            <tr>
+              <td><kbd>+</kbd> (or <kbd>=</kbd>) / <kbd>-</kbd></td>
+              <td>Increase or decrease unstructured point disc radius (<code>psize</code>) by <code>0.5</code> within <code>1.0..32.0</code> (default <code>5.5</code>).</td>
+            </tr>
+            <tr>
+              <td rowspan="4"><strong>Zoom, Yank &amp; Dismiss</strong></td>
+              <td><kbd>z</kbd></td>
+              <td>Zoom the 2D viewport (or <code>geo_viewport</code> on unstructured data) to the active <code>PointSelection</code>.</td>
+            </tr>
+            <tr>
+              <td><kbd>u</kbd></td>
+              <td>Unzoom the viewport back to the full domain while keeping any committed selection and split pane intact.</td>
+            </tr>
+            <tr>
+              <td><kbd>y</kbd></td>
+              <td>Copy the active selection's coordinates and summary statistics—or, with no selection, the cursor probe—to the macOS clipboard.</td>
+            </tr>
+            <tr>
+              <td><kbd>Esc</kbd></td>
+              <td>Clear the active time-series range/zoom (when focused in <code>:ts</code>) or the active spatial <code>PointSelection</code>.</td>
+            </tr>
+            <tr>
+              <td rowspan="4"><strong>Modes &amp; Quit</strong></td>
+              <td><kbd>v</kbd> / <kbd>V</kbd></td>
+              <td>Enter <code>Visual-Box</code> (point-set region selection) or <code>Visual-Line</code> (two-point great-circle cross-section transect).</td>
+            </tr>
+            <tr>
+              <td><kbd>/</kbd></td>
+              <td>Enter incremental <code>SEARCH</code> mode matching variable names, profile aliases, and <code>long_name</code> attributes.</td>
+            </tr>
+            <tr>
+              <td><kbd>:</kbd></td>
+              <td>Enter Ex <code>COMMAND</code> line mode.</td>
+            </tr>
+            <tr>
+              <td><kbd>q</kbd></td>
+              <td>Quit <code>ncvi</code> (equivalent to <code>:q</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="grid-vs-point">3.3 Structured Grids vs. Unstructured Point Clouds <a class="anchor" href="#grid-vs-point">#</a></h3>
+      <p>
+        An <code>Unstructured1D</code> dataset has no 2D matrix indices <code>(i, j)</code>—only linear point indices <code>0..np</code> paired with <code>(lon, lat)</code> coordinates. The same keys adapt to unstructured geometry as follows:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th><code>Regular2D</code> / <code>Curvilinear2D</code></th>
+              <th><code>Unstructured1D</code> (Meshes &amp; Station Networks)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>h</kbd> / <kbd>j</kbd> / <kbd>k</kbd> / <kbd>l</kbd></td>
+              <td>Step <code>i ± 1</code> or north-oriented <code>j ± 1</code> within the index viewport</td>
+              <td>Step to the nearest point inside the visible <code>geo_viewport</code> lying in the requested compass half-plane (W/S/N/E), scored by primary-axis distance plus cross-axis penalty</td>
+            </tr>
+            <tr>
+              <td><kbd>0</kbd> / <kbd>$</kbd> / <kbd>gg</kbd> / <kbd>G</kbd> / <kbd>M</kbd></td>
+              <td>Jump to left/right/top/bottom edge indices or center index of the viewport</td>
+              <td>Jump to the westernmost (<code>min lon</code>), easternmost (<code>max lon</code>), northernmost (<code>max lat</code>), southernmost (<code>min lat</code>), or center-nearest point inside <code>geo_viewport</code></td>
+            </tr>
+            <tr>
+              <td><kbd>v</kbd> (<code>Visual-Box</code>)</td>
+              <td>Contiguous index rectangle <code>GridBox</code> between anchor and cursor</td>
+              <td>Geographic bounding rectangle <code>GeoBox</code> between anchor and cursor, capturing the exact <code>PointSet</code> of all points inside those lon/lat bounds</td>
+            </tr>
+            <tr>
+              <td><code>:xsec</code> Interpolation</td>
+              <td><code>bilinear</code>, Catmull-Rom <code>bicubic</code>, or <code>nearest</code> grid stencils</td>
+              <td>Compactly supported Wendland C² radial basis function (RBF) weighting over neighbors within search radius <code>R</code> (<code>r=&lt;km&gt;</code> or 3.5× mean point spacing; <code>NaN</code> where empty)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="keys-visual">3.4 Visual Modes (<kbd>v</kbd>, <kbd>V</kbd>, and Time-Series <kbd>v</kbd>) <a class="anchor" href="#keys-visual">#</a></h3>
+
+      <h4>Visual-Box Mode (<kbd>v</kbd> on the 2D Map)</h4>
+      <p>
+        Fixes an anchor at the cursor and highlights all enclosed points while dimming the exterior:
+      </p>
+      <ul>
+        <li><kbd>o</kbd>: Swap anchor and moving cursor corners so the opposite boundary can be adjusted without redrawing.</li>
+        <li><kbd>Enter</kbd>: Commit the active <code>PointSelection</code> and return to Normal mode.</li>
+        <li><kbd>z</kbd>: Commit the selection and immediately zoom the viewport to its bounds.</li>
+        <li><kbd>s</kbd>: Commit the selection and immediately open the <code>:ts</code> area-mean + <code>min..max</code> envelope split pane.</li>
+        <li><kbd>y</kbd>: Copy selection bounds and statistics (<code>min</code>, <code>max</code>, <code>mean</code>) to the clipboard and return to Normal mode.</li>
+        <li><kbd>:</kbd>: Open the Ex command line with the selection tentatively committed so commands like <code>:i @sel</code> or <code>:w sel sub.nc</code> act on it directly. Canceling the command line with <kbd>Esc</kbd> restores whatever selection existed before entering <code>Visual-Box</code>.</li>
+        <li><kbd>Esc</kbd>: Cancel visual selection and return to Normal mode.</li>
+      </ul>
+
+      <h4>Visual-Line Mode (<kbd>V</kbd> on the 2D Map, badge <code>VISUAL-XSEC</code>)</h4>
+      <p>
+        Draws a directed great-circle transect line from anchor <code>A(lon₁, lat₁)</code> to cursor <code>B(lon₂, lat₂)</code>, updating endpoint coordinates and great-circle distance (km) live in the HUD:
+      </p>
+      <ul>
+        <li><kbd>o</kbd>: Swap start point <code>A</code> and end point <code>B</code> (reversing left-to-right orientation of the resulting section).</li>
+        <li><kbd>Enter</kbd>: Open the <code>:xsec</code> vertical cross-section split immediately using default sample count (<code>n=128</code>) and active interpolation.</li>
+        <li><kbd>:</kbd>: Pre-fill the command line with <code>:xsec lon=lon₁..lon₂ lat=lat₁..lat₂ </code> so you can append options like <code>n=256 interp=bicubic v=t</code> before pressing <kbd>Enter</kbd>.</li>
+        <li><kbd>Esc</kbd>: Cancel transect drawing.</li>
+      </ul>
+
+      <h4>Visual-Time Mode (<kbd>v</kbd> inside a Focused <code>:ts</code> Pane, badge <code>VISUAL-TIME</code>)</h4>
+      <p>
+        Highlights a contiguous time (or ensemble) window along the horizontal axis of the <code>:ts</code> plot, computing window <code>min</code>, <code>max</code>, <code>mean</code>, and start-to-end change (<code>Δ</code>) live:
+      </p>
+      <ul>
+        <li><kbd>h</kbd> / <kbd>l</kbd>, <kbd>0</kbd> (<kbd>gg</kbd>), <kbd>$</kbd> (<kbd>G</kbd>), <kbd>o</kbd>: Adjust or swap window endpoints.</li>
+        <li><kbd>Enter</kbd>: Commit the time range highlight and return to Normal mode.</li>
+        <li><kbd>z</kbd>: Zoom the time-series horizontal axis to the selected interval (<kbd>u</kbd> restores the full time span).</li>
+        <li><kbd>y</kbd>: Copy start/end timestamps, sample count, and <code>min/max/mean/Δ</code> to the clipboard.</li>
+      </ul>
+
+      <h3 id="keys-split">3.5 Split-Window Control (<kbd>Ctrl-W</kbd>) and Secondary Pane Navigation <a class="anchor" href="#keys-split">#</a></h3>
+      <p>
+        Opening <code>:ts</code>, <code>:xsec</code>, or any text output command (<code>:info</code>, <code>:help</code>, <code>:ls</code>, <code>:diagnose</code>, <code>:!&lt;cmd&gt;</code>, <code>:export-toml</code>) divides the window into an upper map (<code>[MAP]</code>) and a lower secondary pane (<code>[TS]</code>, <code>[XSEC]</code>, or <code>[TEXT]</code>), highlighting the border of whichever pane currently owns keyboard focus. All secondary panes share the same window-control commands:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Keys</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>Tab</kbd> or <kbd>Ctrl-W w</kbd> / <kbd>Ctrl-W W</kbd> / <kbd>Ctrl-W Ctrl-W</kbd></td>
+              <td>Toggle focus between upper map and lower split pane.</td>
+            </tr>
+            <tr>
+              <td><kbd>Ctrl-W j</kbd> / <kbd>Ctrl-W ↓</kbd></td>
+              <td>Move focus to the lower split pane.</td>
+            </tr>
+            <tr>
+              <td><kbd>Ctrl-W k</kbd> / <kbd>Ctrl-W ↑</kbd></td>
+              <td>Move focus to the upper map pane.</td>
+            </tr>
+            <tr>
+              <td><kbd>Ctrl-W +</kbd> / <kbd>Ctrl-W -</kbd></td>
+              <td>Grow or shrink the focused pane's height share by <code>6%</code> (primary map ratio clamped to <code>22%..78%</code>; initial split <code>58%</code>).</td>
+            </tr>
+            <tr>
+              <td><kbd>Ctrl-W =</kbd></td>
+              <td>Equalize split proportions to <code>52% : 48%</code>.</td>
+            </tr>
+            <tr>
+              <td><kbd>Ctrl-W c</kbd> / <kbd>Ctrl-W q</kbd></td>
+              <td>When focused in the lower split pane, close it and return focus to the upper map (same as <code>:close</code> / <code>:clo</code>).</td>
+            </tr>
+            <tr>
+              <td><kbd>Ctrl-W o</kbd></td>
+              <td>When focused in the upper map pane, close the lower split pane and keep only the map (same as <code>:only</code> / <code>:on</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Motion keys inside a focused secondary pane adapt to its content:
+      </p>
+      <ul>
+        <li><strong>Inside <code>:ts</code> (<code>[TS]</code>):</strong> <kbd>h</kbd>/<kbd>l</kbd> (plus <kbd>0</kbd>, <kbd>$</kbd>, <kbd>gg</kbd>, <kbd>G</kbd>, <kbd>M</kbd>) moves along the series and reloads the upper 2D map at that exact time step (or ensemble member).</li>
+        <li><strong>Inside <code>:xsec</code> (<code>[XSEC]</code>):</strong>
+          <ul>
+            <li>Horizontal motions (<kbd>h</kbd>/<kbd>l</kbd>, <kbd>0</kbd>, <kbd>$</kbd>): On spatial transects, moves the vertical sample guide while simultaneously moving the upper 2D map cursor along the transect line to the nearest grid/point position for that <code>(lon, lat)</code>. On Time-Height curtains, updates map time <code>t</code>; on Ensemble-Height sections, updates map member <code>e</code>.</li>
+            <li>Vertical motions (<kbd>j</kbd>/<kbd>k</kbd>, <kbd>gg</kbd> top, <kbd>G</kbd> bottom, <kbd>M</kbd> middle): Updates vertical level <code>z</code> on height sections, time <code>t</code> on Hovmöller sections (<code>v=t</code>), or member <code>e</code> on ensemble-space sections (<code>v=e</code>) in both panes together.</li>
+          </ul>
+        </li>
+        <li><strong>Inside text output (<code>[TEXT]</code>):</strong> <kbd>j</kbd>/<kbd>k</kbd> (with count prefix), <kbd>Ctrl-D</kbd>/<kbd>Ctrl-U</kbd> (half-page), <kbd>Ctrl-F</kbd>/<kbd>Ctrl-B</kbd> or <kbd>PgDn</kbd>/<kbd>PgUp</kbd> (full page), and <kbd>gg</kbd>/<kbd>G</kbd>/<kbd>M</kbd> (top, bottom, middle, or <code>[count]G</code> line jump) scroll vertically; <kbd>h</kbd>/<kbd>l</kbd>, <kbd>0</kbd>, and <kbd>$</kbd> pan horizontally across wide lines without truncating text or covering the upper map.</li>
+      </ul>
+
+      <h3 id="yank-cmdline">3.6 Clipboard Yank (<kbd>y</kbd>) Formats and Command/Search Line Editing <a class="anchor" href="#yank-cmdline">#</a></h3>
+      <p>
+        Pressing <kbd>y</kbd> writes a compact one-line summary to the system clipboard tailored to the focused pane and active selection:
+      </p>
+      <ul>
+        <li>Single grid point: <code>t2m(i=28, j=24, lon=128.0000, lat=37.0000) = 298.4120</code></li>
+        <li>Single unstructured point: <code>temp(point=142 [STN_108], lon=126.9658, lat=37.5714) = 25.3000</code></li>
+        <li>Grid box selection: <code>t2m[i=16..36, j=18..36] (lon=125.000..130.000, lat=34.000..38.500, n=399): min=..., max=..., mean=...</code></li>
+        <li>Unstructured point selection: <code>temp[points=84] (lon=126.000..128.000, lat=36.000..38.000): min=..., max=..., mean=...</code></li>
+        <li>Time-series range (<code>Visual-Time</code>): <code>t2m ts[1980-07-19 00:00..1980-07-21 00:00] (n=49): min=..., max=..., mean=..., Δ=...</code></li>
+      </ul>
+      <p>
+        On the <kbd>:</kbd> command line and <kbd>/</kbd> search prompt, <kbd>Cmd-V</kbd> or <kbd>Ctrl-V</kbd> pastes text from the macOS clipboard, <kbd>Backspace</kbd> deletes characters (returning to Normal mode once empty), and <kbd>↑</kbd>/<kbd>↓</kbd> recalls command history or highlights matching variables (typing on <kbd>/</kbd> filters case-insensitively across raw name, TOML <code>alias</code>, and <code>long_name</code>; <kbd>Enter</kbd> switches). In Normal and Visual modes, physical US-QWERTY key fallback keeps navigation and shortcuts responsive even when a Korean or non-Latin IME is active.
+      </p>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 4: EX COMMAND REFERENCE                                    -->
+    <!-- ================================================================== -->
+    <section id="commands">
+      <h2>4. Ex Command Reference <a class="anchor" href="#commands">#</a></h2>
+
+      <h3 id="cmd-chaining">4.1 Command Chaining (<code>|</code>) and Shell Pipe Preservation <a class="anchor" href="#cmd-chaining">#</a></h3>
+      <p>
+        Multiple Ex commands on one line (or inside CLI <code>-c</code>) chain left-to-right with <code>|</code>. Execution stops at the first syntax or range error and surfaces the error message in the status bar:
+      </p>
+      <pre><code>:d t2m - 273.15 | set cmap=rdbu scale=-15..35 | sel lon=125..130 lat=34..38.5 | ts</code></pre>
+      <div class="note">
+        <p>
+          <strong>Shell pipe preservation:</strong> Once a command begins <code>:!&lt;cmd&gt;</code> or <code>:w !&lt;cmd&gt;</code>, every subsequent <code>|</code> on the line is passed untouched to <code>sh -c</code> as a Unix shell pipe rather than split as an Ex separator. Pipelines like <code>:!ncdump -h % | grep -i units</code> or <code>:w !awk -F, 'NR&gt;1 {s+=$NF} END {print s}' | head</code> work without escaping. Quoted strings (<code>"..."</code>, <code>'...'</code>) also protect <code>|</code>.
+        </p>
+      </div>
+
+      <h3 id="cmd-sel">4.2 Physical Selection (<code>:sel</code>) vs. Index Selection (<code>:isel</code>) <a class="anchor" href="#cmd-sel">#</a></h3>
+      <p>
+        To prevent silent confusion between physical coordinates and array offsets, <strong>neither <code>:sel</code> nor <code>:isel</code> permits abbreviated command names</strong> (<code>:i</code> always means <code>:info</code>). Both take whitespace-separated <code>&lt;axis&gt;=&lt;spec&gt;</code> items.
+      </p>
+
+      <h4>Axis Name Resolution Order</h4>
+      <ol>
+        <li>Exact non-spatial coordinate axis name in the active dataset (e.g., <code>valid_time=...</code>).</li>
+        <li>Exact raw variable dimension name mapped to a logical axis (e.g., WRF <code>west_east</code>, <code>south_north</code>, <code>bottom_top</code>; KIM <code>ncol</code>).</li>
+        <li>Canonical logical and physical aliases:
+          <ul>
+            <li>Time (<code>T</code>): <code>t</code>, <code>time</code>, <code>valid_time</code></li>
+            <li>Vertical (<code>Z</code>): <code>z</code>, <code>lev</code>, <code>level</code>, <code>plev</code></li>
+            <li>Meridional (<code>Y</code>): <code>y</code>, <code>lat</code>, <code>latitude</code></li>
+            <li>Zonal (<code>X</code>): <code>x</code>, <code>lon</code>, <code>longitude</code></li>
+            <li>Ensemble (<code>E</code>): <code>e</code>, <code>ens</code>, <code>member</code></li>
+            <li>Unstructured Point (<code>Point</code>): <code>p</code>, <code>point</code>, <code>points</code>, <code>ncol</code>, <code>ncells</code>, <code>station</code></li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th><code>:sel &lt;axis&gt;=&lt;spec&gt; ...</code> (Physical Coordinates)</th>
+              <th><code>:isel &lt;axis&gt;=&lt;spec&gt; ...</code> (0-Based Indices)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Single Target</strong></td>
+              <td><code>lat=37.5</code>, <code>plev=850</code>, <code>time=1980-07-20T06:00</code>, <code>e=CNRM-CM6-1</code><br>(Snaps to nearest coordinate value; longitudes auto-wrap between <code>0..360</code> and <code>-180..180</code>)</td>
+              <td><code>y=25</code>, <code>z=3</code>, <code>t=-1</code><br>(0-based index; negative values count from end as <code>len + idx</code>; <code>.</code> keeps current index)</td>
+            </tr>
+            <tr>
+              <td><strong>Range Syntax</strong></td>
+              <td><strong>Inclusive closed interval <code>lo..hi</code></strong><br>Examples: <code>lon=124.5..131.0</code>, <code>lat=..38.0</code>, <code>lon=126.0..</code><br>Uses <code>..</code> exclusively so colons inside ISO timestamps (<code>06:00</code>) never collide.</td>
+              <td><strong>Half-open interval <code>start:end</code></strong> (Python / xarray convention)<br>Examples: <code>x=10:40</code> (selects indices <code>10..=39</code>), <code>y=:30</code>, <code>x=20:</code>, <code>p=0:500</code></td>
+            </tr>
+            <tr>
+              <td><strong>Full Axis</strong></td>
+              <td><code>lon=:</code> or <code>lon=*</code> or <code>lon=..</code></td>
+              <td><code>x=:</code></td>
+            </tr>
+            <tr>
+              <td><strong>Spatial Effect</strong></td>
+              <td colspan="2">
+                Single values on horizontal axes (<code>x</code>/<code>lon</code>, <code>y</code>/<code>lat</code>, <code>p</code>) move the cursor and clear any prior region selection. Ranges create a <code>PointSelection</code> without cropping the viewport and center the cursor inside it. On <code>Curvilinear2D</code> and <code>Unstructured1D</code> domains, <code>:sel lon=a..b lat=c..d</code> collects every cell or point whose geographic coordinates fall inside the box.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Non-Spatial Effect</strong></td>
+              <td colspan="2">
+                Specifying <code>t</code>, <code>z</code>, or <code>e</code> seeks the active slice to that time step, vertical level, or ensemble member (if a range <code>t=t0..t1</code> is passed, the active slice moves to <code>t0</code>).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="cmd-split">4.3 Time Series (<code>:ts</code>) and Cross-Sections (<code>:xsec</code>) <a class="anchor" href="#cmd-split">#</a></h3>
+
+      <dl class="spec-list">
+        <dt>:ts  (alias :timeseries)</dt>
+        <dd>
+          Opens a 1D series plot in the lower split pane:
+          <ul>
+            <li><strong>No selection active:</strong> Plots the full time series at the spatial cursor when <code>t_len &gt; 1</code>, or automatically switches to an ensemble-member series when <code>t_len &lt;= 1 &amp;&amp; e_len &gt; 1</code>.</li>
+            <li><strong>Selection active:</strong> Plots the spatial mean across all selected valid points at each step alongside a shaded <code>min..max</code> spatial spread envelope.</li>
+            <li>When displaying a <code>:d</code> derived expression, evaluates that expression across the series axis.</li>
+          </ul>
+        </dd>
+
+        <dt>:xsec [preset | key=value ...]</dt>
+        <dd>
+          Opens a 2D section (vertical cross-section, curtain, or Hovmöller diagram) in the lower split pane across seven distinct modes:
+        </dd>
+      </dl>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Section Mode</th>
+              <th>Example Syntax</th>
+              <th>Horizontal × Vertical Axes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Zonal (East-West) Section</strong></td>
+              <td><code>:xsec</code><br><code>:xsec lat</code><br><code>:xsec lat=37.5 [lon=122..134]</code></td>
+              <td>Longitude / distance along fixed latitude (cursor latitude if omitted) × vertical axis (<code>z</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>2. Meridional (North-South) Section</strong></td>
+              <td><code>:xsec lon</code><br><code>:xsec lon=127.0 [lat=31..42]</code></td>
+              <td>Latitude / distance along fixed longitude (cursor longitude if omitted) × vertical axis (<code>z</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>3. Oblique Great-Circle Section</strong></td>
+              <td><code>:xsec lon=123.5..131.5 lat=32.5..39.5</code></td>
+              <td>Great-circle distance (km) along directed path <code>(lon₁, lat₁) → (lon₂, lat₂)</code> × vertical axis (<code>z</code>). Equivalent to drawing a <kbd>V</kbd> line on the map.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Time-Height Curtain</strong></td>
+              <td><code>:xsec t</code> (alias <code>time</code>)<br><code>:xsec time=1980-07-18..1980-07-23</code></td>
+              <td>Time (<code>t</code>) at the cursor point (or mean over active <code>PointSelection</code>) × vertical axis (<code>z</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>5. Ensemble-Height Section</strong></td>
+              <td><code>:xsec e</code> (aliases <code>ens</code>, <code>member</code>)</td>
+              <td>Ensemble member (<code>e</code>) at the cursor point (or active selection mean) × vertical axis (<code>z</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>6. Hovmöller &amp; Ensemble-Transect</strong></td>
+              <td><code>:xsec v=t lon=121..135 lat=36.0</code><br><code>:xsec v=t lon=127.0 lat=31..42</code><br><code>:xsec v=e lon=124..132 lat=37.5</code></td>
+              <td>Replaces vertical ordinate with time (<code>v=t</code>, Hovmöller diagram) or ensemble member (<code>v=e</code>) across any zonal, meridional, or oblique spatial transect at the current level.</td>
+            </tr>
+            <tr>
+              <td><strong>7. 4D Moving-Track Curtain</strong></td>
+              <td class="wrap-code"><code>:xsec lon=124..132 lat=32..38 time=1980-07-19T00:00..1980-07-21T00:00</code></td>
+              <td>When <code>lon</code>, <code>lat</code>, and <code>time</code> ranges are supplied together, co-interpolates position and time linearly from <code>(lon₁, lat₁, t₀)</code> to <code>(lon₂, lat₂, t₁)</code>—slicing a Lagrangian vertical curtain along a moving cyclone or ship/aircraft track.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4><code>:xsec</code> Parameters</h4>
+      <ul>
+        <li><code>v=&lt;z|t|e&gt;</code> (alias <code>vert=</code>): Vertical ordinate axis. Defaults to <code>z</code> (<code>lev</code>, <code>level</code>, <code>plev</code>); accepts <code>t</code> (<code>time</code>) or <code>e</code> (<code>ens</code>, <code>member</code>).</li>
+        <li><code>n=&lt;2..2048&gt;</code> (alias <code>samples=</code>): Number of horizontal transect samples (default <code>128</code>).</li>
+        <li><code>interp=&lt;bilinear|bicubic|nearest&gt;</code> (alias <code>method=</code>): Spatial interpolation stencil, defaulting to global <code>:set interp</code>. <code>bilinear</code> (<code>linear</code>) uses 2×2 bilinear weights; <code>bicubic</code> (<code>cubic</code>) uses a 4×4 Catmull-Rom cubic stencil (falling back to bilinear adjacent to boundaries or <code>NaN</code>); <code>nearest</code> (<code>nn</code>) takes the closest cell.</li>
+        <li><code>r=&lt;km&gt;</code> (aliases <code>radius=</code>, <code>max_dist=</code>): Maximum neighbor search radius in kilometers for <code>Unstructured1D</code> cross-section sampling. Defaults to 3.5× mean inter-point spacing; samples with no valid point inside radius <code>r</code> remain <code>NaN</code> rather than extrapolating across data voids.</li>
+      </ul>
+
+      <dl class="spec-list">
+        <dt>:close  (alias :clo)</dt>
+        <dd>Closes the currently focused lower split pane and returns focus to the primary map (same as <kbd>Ctrl-W c</kbd>).</dd>
+        <dt>:only  (alias :on)</dt>
+        <dd>When focused in the primary map pane, closes the lower split pane and keeps only the map (same as <kbd>Ctrl-W o</kbd>).</dd>
+      </dl>
+
+      <h3 id="cmd-set">4.4 Runtime Options (<code>:set</code>) <a class="anchor" href="#cmd-set">#</a></h3>
+      <p>
+        <code>:set</code> (shorthand <code>:se</code>) accepts multiple space-separated items per command in six syntactic forms:
+      </p>
+      <ul>
+        <li><code>:set</code> (no arguments): Show all option values in the status bar.</li>
+        <li><code>:set &lt;opt&gt;?</code>: Query one option (e.g., <code>:set scale?</code>).</li>
+        <li><code>:set &lt;opt&gt;=&lt;val&gt;</code> (or <code>:set &lt;opt&gt;:&lt;val&gt;</code>): Assign a value.</li>
+        <li><code>:set &lt;opt&gt;!</code>: Invert a toggleable option (<code>lock</code>, <code>diff</code>, <code>aspect</code>, <code>coast</code>, <code>grid</code>).</li>
+        <li><code>:set &lt;opt&gt;</code> / <code>:set no&lt;opt&gt;</code>: Enable or disable boolean/overlay options (<code>lock</code>, <code>diff</code>, <code>coast</code>, <code>grid</code>).</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Option (Aliases)</th>
+              <th>Accepted Values</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>cmap</code> (<code>colormap</code>)</td>
+              <td><code>viridis</code>, <code>turbo</code>, <code>rdbu</code> (<code>rd_bu</code>, <code>diverging</code>), <code>plasma</code>, <code>gray</code> (<code>grey</code>, <code>grayscale</code>)</td>
+              <td><code>viridis</code></td>
+              <td>Active colormap for 2D map and 2D cross-section canvases.</td>
+            </tr>
+            <tr>
+              <td><code>scale</code> (<code>clim</code>)</td>
+              <td><code>auto</code> or <code>&lt;vmin&gt;..&lt;vmax&gt;</code> (finite floats, e.g., <code>-10..30</code>)</td>
+              <td><code>auto</code></td>
+              <td>Colorbar value range. Assigning explicit bounds enables <code>lock</code> automatically; assigning <code>auto</code> unlocks and rescales to the active slice.</td>
+            </tr>
+            <tr>
+              <td><code>lock</code></td>
+              <td>boolean (<code>lock</code> / <code>nolock</code> / <code>lock!</code>)</td>
+              <td><code>nolock</code></td>
+              <td>Freeze colorbar bounds across slices (same as <kbd>f</kbd>).</td>
+            </tr>
+            <tr>
+              <td><code>diff</code></td>
+              <td>boolean (<code>diff</code> / <code>nodiff</code> / <code>diff!</code>)</td>
+              <td><code>nodiff</code></td>
+              <td>Display backward time difference <code>t - (t-1)</code> (same as <kbd>d</kbd>).</td>
+            </tr>
+            <tr>
+              <td><code>aspect</code></td>
+              <td><code>fit</code> (<code>grid</code>, <code>keep</code>) | <code>fill</code> (<code>stretch</code>) | <code>aspect!</code></td>
+              <td><code>fit</code></td>
+              <td>2D map canvas aspect-ratio policy (same as <kbd>a</kbd>).</td>
+            </tr>
+            <tr>
+              <td><code>coast</code> (<code>coastline</code>)</td>
+              <td><code>auto</code> (<code>on</code>) | <code>low</code> (<code>110m</code>) | <code>med</code> (<code>50m</code>) | <code>high</code> (<code>10m</code>) | <code>off</code> (<code>none</code>) | <code>coast!</code></td>
+              <td><code>auto</code></td>
+              <td>Embedded Natural Earth coastline and major-lake overlay. Active only when valid geographic <code>(lon, lat)</code> coordinates are resolved; <code>auto</code> selects 1:110m, 1:50m, or 1:10m detail from the visible angular span.</td>
+            </tr>
+            <tr>
+              <td><code>grid</code> (<code>graticule</code>)</td>
+              <td><code>on</code> | <code>off</code> | <code>grid!</code> | <code>nogrid</code></td>
+              <td><code>on</code></td>
+              <td>Dashed latitude/longitude graticule lines and map-border degree ticks. Active only when valid geographic <code>(lon, lat)</code> coordinates are resolved.</td>
+            </tr>
+            <tr>
+              <td><code>interp</code> (<code>method</code>)</td>
+              <td><code>bilinear</code> (<code>linear</code>) | <code>bicubic</code> (<code>cubic</code>) | <code>nearest</code> (<code>nn</code>)</td>
+              <td><code>bilinear</code></td>
+              <td>Default spatial interpolation method for <code>:xsec</code> transects.</td>
+            </tr>
+            <tr>
+              <td><code>psize</code></td>
+              <td><code>1.0..32.0</code></td>
+              <td><code>5.5</code></td>
+              <td>Disc radius for <code>Unstructured1D</code> point rendering (same as <kbd>+</kbd>/<kbd>-</kbd>).</td>
+            </tr>
+            <tr>
+              <td><code>fps</code></td>
+              <td><code>0.5..120.0</code></td>
+              <td><code>8.0</code></td>
+              <td>Animation frame rate during <kbd>Space</kbd> playback.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="cmd-info">4.5 Introspection (<code>:info</code>) and Help (<code>:help</code>) Dual Namespaces <a class="anchor" href="#cmd-info">#</a></h3>
+      <p>
+        Because a dataset may easily contain a variable named <code>d</code> or <code>min</code> or a dimension named <code>x</code>, <code>:info</code> (shorthand <code>:i</code>) and <code>:help</code> (shorthand <code>:h</code>) inspect both dataset metadata and built-in program symbols in the scrollable lower text split pane (<code>[TEXT]</code>), with explicit prefixes to disambiguate collisions:
+      </p>
+      <ul>
+        <li><code>:info</code> (no arguments): Overview of active field/expression, dimensions, CRS, slice statistics, cache hit rate, and active selection.</li>
+        <li>Special <code>@</code> collection/session targets:
+          <ul>
+            <li><code>:i @vars</code>: Table of all plottable variables with dimensions, units, aliases, and stagger metadata.</li>
+            <li><code>:i @axes</code>: Logical axis mappings (<code>t/z/e</code> and spatial grid), lengths, coordinate ranges, calendar, and projection summary.</li>
+            <li><code>:i @sel</code>: Point count, coordinate bounds, and statistics (<code>valid</code>, <code>NaN</code>, <code>min</code>, <code>max</code>, <code>mean</code>) strictly inside the active <code>PointSelection</code>.</li>
+            <li><code>:i @diag</code>: Recorded metadata diagnostic findings (<code>[UNKNOWN]</code> and <code>[MISMATCH]</code>) and TOML overlay provenance.</li>
+          </ul>
+        </li>
+        <li><strong>Unscoped symbol lookup:</strong> Passing a bare name like <code>:i t</code> or <code>:h sel</code> checks both the data namespace (variables → aliases → dimensions) and the program namespace (commands → expression functions → <code>:set</code> options); if a name exists in both, both sections are displayed clearly.</li>
+        <li><strong>Explicit namespace prefixes:</strong> Prefix <code>var:&lt;name&gt;</code>, <code>dim:&lt;name&gt;</code> (<code>axis:</code>), <code>cmd:&lt;name&gt;</code>, <code>fn:&lt;name&gt;</code> (<code>func:</code>), or <code>opt:&lt;name&gt;</code> (<code>set:</code>) to isolate a single namespace (e.g., <code>:i var:t</code>, <code>:h fn:wdir</code>, <code>:h opt:scale</code>).</li>
+      </ul>
+
+      <h3 id="cmd-buffers">4.6 Buffer Management, Live Reload, View Control, and Diagnostics <a class="anchor" href="#cmd-buffers">#</a></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Command (Aliases)</th>
+              <th>Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>:ls</code> (<code>:buffers</code>, <code>:files</code>, or bare <code>:b</code>)</td>
+              <td>List all open dataset buffers with 1-based buffer numbers, active marker (<code>%a</code>), alternate marker (<code>#</code>), grid shape, and file path.</td>
+            </tr>
+            <tr>
+              <td><code>:bn</code> (<code>:bnext</code>) / <code>:bp</code> (<code>:bprev</code>, <code>:bprevious</code>)</td>
+              <td>Switch to next or previous buffer, snapping the cursor's geographic <code>(lon, lat)</code> and active calendar date to the nearest grid point and date in the target dataset while carrying over colormap and locked scale.</td>
+            </tr>
+            <tr>
+              <td><code>:b &lt;N | # | name&gt;</code> (<code>:buf</code>, <code>:buffer</code>)</td>
+              <td>Switch to 1-based buffer index (<code>:b 2</code>), alternate buffer (<code>:b #</code>), or case-insensitive label/filename substring (<code>:b era5</code>, <code>:b MRI</code>).</td>
+            </tr>
+            <tr>
+              <td><code>:e[!] [path|glob]</code> (<code>:edit[!]</code>)</td>
+              <td>
+                With no argument, purges slice and derived caches and reloads the active dataset from disk (useful while monitoring an running model integration). With a path or glob, opens the new file(s) into the buffer list. Leading <code>~</code> expands to <code>$HOME</code>, bare <code>%</code> expands to the active file, and relative paths fall back to the active file's parent directory if absent from the working directory.
+              </td>
+            </tr>
+            <tr>
+              <td><code>:diagnose</code> (<code>:diag</code>)</td>
+              <td>Run the two-stage header + active-slice diagnostic audit and open findings in the scrollable lower text split pane.</td>
+            </tr>
+            <tr>
+              <td><code>:export-toml[!] [path|-]</code> (<code>:export_toml[!]</code>, <code>:toml[!]</code>)</td>
+              <td><em>(Experimental)</em> Generate an executable TOML overlay descriptor for the current dataset. Previews in the lower text split pane when <code>path</code> is omitted, writes pure TOML to <code>stdout</code> when <code>-</code> is given, or saves to disk (<code>!</code> overwrites).</td>
+            </tr>
+            <tr>
+              <td><code>:zoom</code> / <code>:unzoom</code></td>
+              <td>Zoom viewport to active <code>PointSelection</code> or restore full domain bounds.</td>
+            </tr>
+            <tr>
+              <td><code>:clear</code></td>
+              <td>Clear active spatial or time-series selection without resetting viewport zoom, color scale, or open split panes.</td>
+            </tr>
+            <tr>
+              <td><code>:reset</code></td>
+              <td>Reset viewport zoom, selection, secondary split pane, step-diff mode, and scale lock to initial state.</td>
+            </tr>
+            <tr>
+              <td><code>:q</code> (<code>:quit</code>, <code>:q!</code>, <code>:qa</code>, <code>:qa!</code>)</td>
+              <td>Exit <code>ncvi</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="cmd-io">4.7 Data Export (<code>:w</code>) and Unix Shell Integration (<code>:!</code>) <a class="anchor" href="#cmd-io">#</a></h3>
+
+      <h4>Writing Files and Standard Output (<code>:w[!] [slice|sel|ts|xsec] &lt;path|-&gt;</code>)</h4>
+      <p>
+        When the optional source token is omitted, <code>:w</code> (alias <code>:write</code>) resolves context in order: <strong>① focused split pane (<code>ts</code> or <code>xsec</code>) → ② committed <code>PointSelection</code> (<code>sel</code>) → ③ current 2D slice (<code>slice</code>)</strong>. Overwriting an existing file requires <code>:w!</code>; passing <code>-</code> as the destination writes pure CSV directly to <code>stdout</code> without status chatter.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Target / Extension</th>
+              <th><code>slice</code> / <code>sel</code> Schema</th>
+              <th><code>ts</code> / <code>xsec</code> Schema</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>.csv</code> or <code>-</code> (<code>stdout</code>)</td>
+              <td>Structured grids write <code>i,j,lon,lat,value</code>; unstructured domains write <code>index,id,lon,lat,value</code>.</td>
+              <td><code>ts</code> writes <code>index,coord,label,value</code> for single points or <code>index,coord,label,mean,min,max</code> for area selections. <code>xsec</code> writes long-form <code>v_idx,v_coord,v_label,h_idx,h_coord,value</code> rows.</td>
+            </tr>
+            <tr>
+              <td><code>.nc</code>, <code>.nc4</code>, <code>.cdf</code></td>
+              <td>Self-describing CF-1.8 NetCDF. Preserves sliced 1D <code>lon</code>/<code>lat</code> on regular grids, 2D <code>lat(y, x)</code>/<code>lon(y, x)</code> with <code>coordinates = "lat lon"</code> on curvilinear grids, and 1D <code>point</code> with <code>lon(point)</code>/<code>lat(point)</code> on unstructured selections, recording units and provenance attributes.</td>
+              <td><code>ts</code> writes 1D series arrays (including <code>&lt;var&gt;_min</code> and <code>&lt;var&gt;_max</code> for area selections) with coordinate variables. <code>xsec</code> writes 2D <code>(vertical, sample)</code> data alongside <code>distance_km</code> (or time/member coordinate), <code>lon(sample)</code>, <code>lat(sample)</code>, and vertical coordinates.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Streaming CSV to Standard Input (<code>:w[!] [slice|sel|ts|xsec] !&lt;cmd&gt;</code>)</h4>
+      <p>
+        Formats the selected source as CSV in memory and pipes it directly into <code>sh -c "&lt;cmd&gt;"</code> on <code>stdin</code> without writing temporary files, capturing up to 4,000 lines of combined <code>stdout</code>/<code>stderr</code> and exit status into the scrollable lower text split pane.
+      </p>
+
+      <h4>Shell Execution (<code>:!&lt;cmd&gt;</code>) and <code>%</code> Token Expansion</h4>
+      <p>
+        Before invoking <code>sh -c</code>, <code>:!&lt;cmd&gt;</code> (and <code>:w !&lt;cmd&gt;</code>) expands Vim-style <code>%</code> tokens from live viewer state. All file-path tokens (<code>%</code>, <code>%*</code>, <code>%h</code>, <code>%t</code>, <code>%r</code>) are POSIX single-quote escaped so paths containing spaces or non-ASCII characters remain safe:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Expanded Value</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>%</code></td>
+              <td>Source file path backing the active <code>(t, e)</code> slice (shell-quoted)</td>
+              <td><code>'/data/era5/era5_inst_198007.nc'</code></td>
+            </tr>
+            <tr>
+              <td><code>%*</code></td>
+              <td>All source file paths in a multi-file session (space-separated, each shell-quoted)</td>
+              <td><code>'era5_198006.nc' 'era5_198007.nc' 'era5_198008.nc'</code></td>
+            </tr>
+            <tr>
+              <td><code>%h</code></td>
+              <td>Parent directory of <code>%</code> (head)</td>
+              <td><code>'/data/era5'</code></td>
+            </tr>
+            <tr>
+              <td><code>%t</code></td>
+              <td>Filename / basename of <code>%</code> (tail)</td>
+              <td><code>'era5_inst_198007.nc'</code></td>
+            </tr>
+            <tr>
+              <td><code>%r</code></td>
+              <td>Path of <code>%</code> without file extension (root)</td>
+              <td><code>'/data/era5/era5_inst_198007'</code></td>
+            </tr>
+            <tr>
+              <td><code>%v</code></td>
+              <td>Active variable name (or filename-safe sanitized token when displaying a <code>:d</code> expression)</td>
+              <td><code>t2m</code> or <code>hypot_u10_v10</code></td>
+            </tr>
+            <tr>
+              <td><code>%B</code></td>
+              <td>Geographic bounding box <code>lon_min,lon_max,lat_min,lat_max</code> of active <code>PointSelection</code> (or viewport if none)—directly compatible with <code>cdo sellonlatbox,%B</code></td>
+              <td><code>125.0000,130.0000,34.0000,38.5000</code></td>
+            </tr>
+            <tr>
+              <td><code>%t0</code></td>
+              <td>Compact timestamp token of the active slice</td>
+              <td><code>19800720T0600</code></td>
+            </tr>
+            <tr>
+              <td><code>%%</code></td>
+              <td>Literal <code>%</code> character. Unrecognized sequences such as <code>%.2f</code>, <code>%d</code>, or <code>%Y-%m-%d</code> pass through unchanged so <code>awk</code>/<code>printf</code>/<code>date</code> format strings do not need double-escaping.</td>
+              <td><code>%</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code>:!cdo sellonlatbox,%B -selname,%v % %r_%v_%t0_cut.nc
+:!ncdump -h % | head -n 40</code></pre>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 5: DERIVED EXPRESSIONS & STREAMING REDUCTIONS              -->
+    <!-- ================================================================== -->
+    <section id="expressions">
+      <h2>5. <code>:d</code> Derived Expressions and Streaming Reductions <a class="anchor" href="#expressions">#</a></h2>
+
+      <h3 id="expr-syntax">5.1 Grammar, Precedence, and Automatic <code>destagger</code> <a class="anchor" href="#expr-syntax">#</a></h3>
+      <p>
+        <code>:d &lt;expr&gt;</code> (aliases <code>:derive</code>, <code>:expr</code>) evaluates vectorized <code>f32</code> formulas in memory across the active 2D slice, time series, or cross-section. Passing a single variable identifier (<code>:d t2m</code> or profile alias <code>:d temp2m</code>) exits derived mode and selects that raw variable.
+      </p>
+      <ul>
+        <li><strong>Operator precedence (high → low):</strong> Parentheses <code>( ... )</code> and function calls → unary <code>-x</code>, <code>+x</code> → multiplication and division <code>*</code>, <code>/</code> → addition and subtraction <code>+</code>, <code>-</code>.</li>
+        <li><strong>Constants and identifiers:</strong> Built-in constant <code>pi</code> (<code>π ≈ 3.1415927</code>, case-insensitive), raw dataset variable names, and any TOML <code>alias</code>.</li>
+        <li><strong><code>NaN</code> propagation:</strong> Any operation involving <code>NaN</code>, division by zero, or out-of-domain inputs (e.g., <code>sqrt(-1)</code>, <code>log(0)</code>) yields <code>NaN</code> at that point without aborting evaluation.</li>
+        <li><strong>Automatic Arakawa-C destaggering:</strong> When an operand variable is staggered by <code>+1</code> along X or Y relative to the primary mass grid (such as WRF <code>U(ny, nx+1)</code> and <code>V(ny+1, nx)</code>), the evaluator automatically averages adjacent cell faces (<code>0.5 * (f[k] + f[k+1])</code>) onto mass centers <code>(ny, nx)</code>. Explicit <code>destagger(U)</code> performs the same operation.</li>
+      </ul>
+
+      <h3 id="expr-scalar">5.2 Pointwise Scalar, Trigonometric, Meteorological, and Masking Functions <a class="anchor" href="#expr-scalar">#</a></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Signature (Alias)</th>
+              <th>Definition and Meteorological Convention</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>hypot(u, v)</code></td>
+              <td>Euclidean magnitude <code>√(u² + v²)</code> for wind speed or vector flux magnitude.</td>
+            </tr>
+            <tr>
+              <td><code>wdir(u, v)</code></td>
+              <td>Meteorological wind-from azimuth in degrees (<code>0..360°</code>: north <code>360°/0°</code>, east <code>90°</code>, south <code>180°</code>, west <code>270°</code>), computed as <code>(atan2(-u, -v) × 180/π) mod 360</code>. Calm points (<code>u == 0 &amp;&amp; v == 0</code>) have undefined direction and return <code>NaN</code>.</td>
+            </tr>
+            <tr>
+              <td><code>atan2(y, x)</code></td>
+              <td>Four-quadrant inverse tangent in radians (<code>-π..π</code>).</td>
+            </tr>
+            <tr>
+              <td><code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code></td>
+              <td>Trigonometric functions expecting radian arguments (convert degrees via <code>deg2rad</code>).</td>
+            </tr>
+            <tr>
+              <td><code>asin(x)</code>, <code>acos(x)</code>, <code>atan(x)</code></td>
+              <td>Inverse trigonometric functions returning radians (<code>NaN</code> for <code>|x| &gt; 1</code> on <code>asin</code>/<code>acos</code>).</td>
+            </tr>
+            <tr>
+              <td><code>deg2rad(x)</code> / <code>rad2deg(x)</code></td>
+              <td>Convert degrees to radians or radians to degrees.</td>
+            </tr>
+            <tr>
+              <td><code>sqrt(x)</code>, <code>abs(x)</code>, <code>sign(x)</code></td>
+              <td>Square root (<code>NaN</code> for <code>x &lt; 0</code>), absolute value, and signum (<code>1</code>, <code>-1</code>, <code>0</code>, preserving <code>NaN</code>).</td>
+            </tr>
+            <tr>
+              <td><code>exp(x)</code>, <code>log(x)</code> (<code>ln</code>), <code>log10(x)</code></td>
+              <td>Natural exponential <code>eˣ</code>, natural logarithm <code>ln(x)</code>, and base-10 logarithm (<code>NaN</code> for <code>x ≤ 0</code>).</td>
+            </tr>
+            <tr>
+              <td><code>pow(x, y)</code></td>
+              <td>Power <code>xʸ</code> (e.g., potential temperature <code>t * pow(1000.0 / 850.0, 0.286)</code>).</td>
+            </tr>
+            <tr>
+              <td><code>min(a, b)</code>, <code>max(a, b)</code></td>
+              <td>Pointwise minimum or maximum, propagating <code>NaN</code> if either argument is <code>NaN</code>.</td>
+            </tr>
+            <tr>
+              <td><code>clip(x, lo, hi)</code> (<code>clamp</code>)</td>
+              <td>Clamp values to <code>[lo, hi]</code> (propagating <code>NaN</code> if any argument is <code>NaN</code>).</td>
+            </tr>
+            <tr>
+              <td><code>floor(x)</code>, <code>ceil(x)</code>, <code>round(x)</code></td>
+              <td>Pointwise integer rounding.</td>
+            </tr>
+            <tr>
+              <td><code>mask_below(x, thr)</code></td>
+              <td>Replace values where <code>x &lt; thr</code> with <code>NaN</code>, keeping <code>x ≥ thr</code>.</td>
+            </tr>
+            <tr>
+              <td><code>mask_above(x, thr)</code></td>
+              <td>Replace values where <code>x &gt; thr</code> with <code>NaN</code>, keeping <code>x ≤ thr</code>.</td>
+            </tr>
+            <tr>
+              <td><code>destagger(x)</code></td>
+              <td>Explicitly average staggered grid faces onto primary cell centers.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="expr-reductions">5.3 Streaming Axis Reductions (27 Functions), Rolling Windows, and Finite Differences <a class="anchor" href="#expr-reductions">#</a></h3>
+      <p>
+        Reduction arguments accept arbitrary scalar sub-expressions such as <code>anom_t(hypot(u10, v10))</code>. To guarantee single-pass bounded memory, <strong>nesting one axis reduction, rolling window, or finite difference inside another (e.g., <code>mean_t(anom_e(x))</code>) is rejected at parse/eval time.</strong>
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Function Family (<code>*</code> = <code>t</code>, <code>e</code>, <code>z</code>)</th>
+              <th>Definition</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>mean_t(E)</code>, <code>mean_e(E)</code>, <code>mean_z(E)</code></td>
+              <td>Per-point arithmetic mean <code>μ</code> across all non-<code>NaN</code> samples along the axis (<code>NaN</code> if zero valid samples).</td>
+            </tr>
+            <tr>
+              <td><code>std_t(E)</code>, <code>std_e(E)</code>, <code>std_z(E)</code></td>
+              <td>Single-pass Welford standard deviation <code>σ = √(M₂ / N)</code>.</td>
+            </tr>
+            <tr>
+              <td><code>var_t(E)</code>, <code>var_e(E)</code>, <code>var_z(E)</code></td>
+              <td>Single-pass Welford variance <code>σ² = M₂ / N</code>.</td>
+            </tr>
+            <tr>
+              <td><code>min_t(E)</code>, <code>min_e(E)</code>, <code>min_z(E)</code><br><code>max_t(E)</code>, <code>max_e(E)</code>, <code>max_z(E)</code></td>
+              <td>Per-point minimum or maximum across the axis.</td>
+            </tr>
+            <tr>
+              <td><code>sum_t(E)</code>, <code>sum_e(E)</code>, <code>sum_z(E)</code></td>
+              <td>Per-point sum of valid samples across the axis (e.g., period total precipitation <code>sum_t(tp)</code>).</td>
+            </tr>
+            <tr>
+              <td><code>range_t(E)</code>, <code>range_e(E)</code>, <code>range_z(E)</code></td>
+              <td>Full axis amplitude <code>max_*(E) - min_*(E)</code> (ensemble spread <code>range_e</code>, diurnal/seasonal range <code>range_t</code>).</td>
+            </tr>
+            <tr>
+              <td><code>anom_t(E)</code>, <code>anom_e(E)</code>, <code>anom_z(E)</code></td>
+              <td>Departure of the current slice from the axis mean: <code>E(current) - mean_*(E)</code>.</td>
+            </tr>
+            <tr>
+              <td><code>zscore_t(E)</code>, <code>zscore_e(E)</code>, <code>zscore_z(E)</code></td>
+              <td>Standardized anomaly <code>(E(current) - mean_*(E)) / std_*(E)</code> (points with <code>σ ≤ 10⁻¹²</code> become <code>NaN</code>).</td>
+            </tr>
+            <tr>
+              <td><code>roll_t(E, W)</code> (alias <code>ma_t(E, W)</code>)</td>
+              <td>Centered moving average of positive integer width <code>W</code> steps around current <code>t</code>, clamping window bounds <code>[t - W/2, t - W/2 + W - 1]</code> to <code>0..t_len-1</code> at domain edges.</td>
+            </tr>
+            <tr>
+              <td><code>diff_t(E)</code> (alias <code>diff(E)</code>)</td>
+              <td>Backward time difference <code>E(t) - E(t - 1)</code> (returns all-<code>NaN</code> at <code>t = 0</code>).</td>
+            </tr>
+            <tr>
+              <td><code>diff_z(E)</code></td>
+              <td>Vertical difference between adjacent levels <code>E(z) - E(z - 1)</code> (returns all-<code>NaN</code> at <code>z = 0</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>Streaming cache behavior:</strong> Reductions stream slices through a dedicated cache-bypass reader so interactive LRU slices are not evicted, updating only Welford accumulator grids in <code>O(slice)</code> memory. Completed summary grids are memoized in <code>derived_cache</code> keyed by <code>(axis, inner_expr, fixed_orthogonal_indices)</code>, so stepping across time in <code>anom_t(t2m)</code> with <kbd>]</kbd> and <kbd>[</kbd> subtracts the cached mean grid immediately without re-scanning the time axis.
+      </p>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 6: MAP PROJECTIONS, CDO GRIDDES & CF CALENDARS             -->
+    <!-- ================================================================== -->
+    <section id="coords-time-proj">
+      <h2>6. Map Projections (<code>proj</code>), CDO <code>griddes</code>, and CF Time <a class="anchor" href="#coords-time-proj">#</a></h2>
+
+      <h3 id="proj-engine">6.1 Pure-Rust Cartographic Projection Engine <a class="anchor" href="#proj-engine">#</a></h3>
+      <p>
+        <code>ncvi</code> includes a self-contained ellipsoidal and spherical map projection engine written in pure Rust, requiring neither <code>libproj</code> nor <code>proj.db</code>. Datasets storing only 1D projected planar coordinates <code>(x, y)</code> in meters or kilometers plus CRS metadata are inverted at open time into full 2D geographic <code>(lon, lat)</code> grids, enabling <code>:sel lon=.. lat=..</code> and great-circle <code>:xsec</code> transects.
+      </p>
+
+      <h4>CRS Discovery Precedence</h4>
+      <ol>
+        <li>Explicit CLI <code>--griddes</code> / <code>--proj</code> or TOML <code>[grid].griddes_file</code> / <code>[grid].proj</code>.</li>
+        <li>CF-1.8 <code>grid_mapping</code> variable referenced by data variables (including embedded <code>proj4_params</code>, <code>proj_params</code>, or <code>proj4text</code> attributes).</li>
+        <li>WRF global attributes (<code>MAP_PROJ</code> <code>1</code>=LCC, <code>2</code>=Polar Stereographic, <code>3</code>=Mercator, <code>6</code>=Lat-Lon with <code>TRUELAT1</code>, <code>TRUELAT2</code>, <code>STAND_LON</code>, <code>CEN_LAT</code>, <code>CEN_LON</code>, <code>DX</code>, <code>DY</code>) or operational global projection attributes (<code>:grid_proj</code> / <code>:proj4</code> paired with <code>:dx</code>, <code>:dy</code>, <code>:first_lat</code>/<code>:La1</code>, <code>:first_lon</code>/<code>:Lo1</code>).</li>
+        <li>Auxiliary 2D latitude/longitude variables (<code>lat</code>/<code>XLAT</code>/<code>nav_lat</code>, etc.) or 1D geographic coordinate axes.</li>
+      </ol>
+      <p>
+        <strong>First-grid-point false-origin re-anchoring:</strong> Operational projected NetCDF files frequently leave <code>false_easting</code>/<code>false_northing</code> at zero while starting 1D <code>x</code> and <code>y</code> axes at <code>(0, 0)</code> on the southwest corner cell and recording that corner's true geographic location in <code>first_lat</code>/<code>first_lon</code> (or <code>La1</code>/<code>Lo1</code>). When <code>ncvi</code> detects this offset, it projects the declared corner forward to recover the missing false origin automatically and records the adjustment in diagnostics.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PROJ.4 Name</th>
+              <th>CF <code>grid_mapping_name</code></th>
+              <th>Key Parameters and Typical Datasets</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>+proj=lcc</code></td>
+              <td><code>lambert_conformal_conic</code></td>
+              <td><code>+lat_1</code>, <code>+lat_2</code>, <code>+lat_0</code>, <code>+lon_0</code>, <code>+k_0</code>, <code>+x_0</code>, <code>+y_0</code> (mid-latitude WRF, regional NWP, HRRR, CMAQ)</td>
+            </tr>
+            <tr>
+              <td><code>+proj=stere</code></td>
+              <td><code>polar_stereographic</code>,<br><code>stereographic</code></td>
+              <td>Both polar (<code>|lat_0| = 90°</code>, <code>+lat_ts</code> or <code>+k_0</code>) and oblique stereographic projections (NSIDC sea ice, Polar WRF, radar mosaics)</td>
+            </tr>
+            <tr>
+              <td><code>+proj=merc</code></td>
+              <td><code>mercator</code></td>
+              <td><code>+lon_0</code>, <code>+lat_ts</code> or <code>+k_0</code> (tropical WRF, ocean domains, Web Mercator)</td>
+            </tr>
+            <tr>
+              <td><code>+proj=tmerc</code> / <code>+proj=utm</code></td>
+              <td><code>transverse_mercator</code></td>
+              <td><code>+lat_0</code>, <code>+lon_0</code>, <code>+k_0</code>, or UTM <code>+zone=1..60</code> [<code>+south</code>] (national grids and high-resolution terrain/hydrology products)</td>
+            </tr>
+            <tr>
+              <td><code>+proj=laea</code></td>
+              <td><code>lambert_azimuthal_equal_area</code></td>
+              <td><code>+lat_0</code>, <code>+lon_0</code> (EASE-Grid 2.0 polar grids, equal-area climate domains)</td>
+            </tr>
+            <tr>
+              <td><code>+proj=aea</code></td>
+              <td><code>albers_conical_equal_area</code></td>
+              <td><code>+lat_1</code>, <code>+lat_2</code>, <code>+lat_0</code>, <code>+lon_0</code> (regional hydrologic and agroclimatic grids)</td>
+            </tr>
+            <tr>
+              <td><code>+proj=geos</code></td>
+              <td><code>geostationary</code></td>
+              <td><code>+lon_0</code>, satellite altitude <code>+h=&lt;meters&gt;</code>, scan axis <code>+sweep=x|y</code> (GK2A <code>128.2°E</code>, Himawari-8/9 <code>140.7°E</code>, GOES-R; off-limb space pixels map cleanly to <code>NaN</code>)</td>
+            </tr>
+            <tr>
+              <td><code>+proj=ob_tran</code></td>
+              <td><code>rotated_latitude_longitude</code></td>
+              <td><code>+o_proj=longlat</code>, <code>+o_lat_p</code>, <code>+lon_0</code> (<code>grid_north_pole_longitude - 180°</code>), <code>+o_lon_p</code> (CORDEX, COSMO, UM rotated-pole grids)</td>
+            </tr>
+            <tr>
+              <td><code>+proj=eqc</code> / <code>+proj=longlat</code></td>
+              <td><code>latitude_longitude</code></td>
+              <td>Equidistant cylindrical (<code>+lat_ts</code>, <code>+lon_0</code>) and geographic latitude-longitude passthrough</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Ellipsoids and units:</strong> <code>+ellps=WGS84</code> (default), <code>GRS80</code>, <code>Bessel</code>, <code>clrk66</code>, <code>sphere</code> (<code>6,370,997 m</code>), explicit spherical radius <code>+R=&lt;m&gt;</code> (such as WRF <code>+R=6370000</code>), or custom <code>+a</code>, <code>+b</code>, <code>+rf</code>, <code>+f</code>, <code>+es</code>; planar unit scaling recognizes <code>+units=m|km|cm|mm</code> and <code>+to_meter=&lt;f64&gt;</code>.</li>
+        <li><strong>Built-in EPSG shortcuts:</strong> <code>EPSG:4326</code> (WGS84 lon/lat), <code>EPSG:3857</code> / <code>EPSG:900913</code> (Web Mercator), <code>EPSG:5179</code> (Korea 2000 Unified CS / UTM-K, GRS80), <code>EPSG:5186</code> (Korea 2000 Central Belt 2010), <code>EPSG:32601..32660</code> (WGS84 UTM zones 1N–60N), and <code>EPSG:32701..32760</code> (WGS84 UTM zones 1S–60S).</li>
+      </ul>
+
+      <h3 id="cdo-griddes">6.2 External CDO <code>griddes</code> Specification <a class="anchor" href="#cdo-griddes">#</a></h3>
+      <p>
+        Datasets lacking embedded coordinates or projection attributes can attach a standard CDO grid description file via <code>--griddes &lt;FILE&gt;</code> or TOML <code>[grid].griddes_file</code> (resolved relative to the TOML file). Comment lines beginning with <code>#</code> and multi-line <code>xvals</code> / <code>yvals</code> blocks are supported across five <code>gridtype</code> classes:
+      </p>
+      <ul>
+        <li><code>lonlat</code> and <code>gaussian</code>: Synthesizes a <code>Regular2D</code> grid from <code>xsize</code>, <code>ysize</code> and either <code>(xfirst, xinc, yfirst, yinc)</code> or explicit 1D <code>(xvals, yvals)</code>.</li>
+        <li><code>projection</code>: Combines 1D planar axes (scaling <code>xunits = "km"</code> to meters automatically) with <code>proj_params</code> (or <code>grid_mapping_name</code> and CF projection keys) to materialize 2D geographic coordinates.</li>
+        <li><code>curvilinear</code>: Reads 2D <code>xvals</code> and <code>yvals</code> of length <code>xsize * ysize</code> into a <code>Curvilinear2D</code> domain.</li>
+        <li><code>unstructured</code>: Reads equal-length 1D <code>xvals</code> and <code>yvals</code> arrays into an <code>Unstructured1D</code> domain.</li>
+      </ul>
+
+      <h3 id="cf-time">6.3 Six CF Climate Calendars and Non-CF Timestamp Decoding <a class="anchor" href="#cf-time">#</a></h3>
+      <p>
+        Time coordinates carrying CF <code>&lt;units&gt; since &lt;reference_datetime&gt;</code> attributes (with units in <code>seconds</code>, <code>minutes</code>, <code>hours</code>, or <code>days</code>) decode under six calendars:
+      </p>
+      <ul>
+        <li><code>standard</code> (alias <code>gregorian</code>): Mixed Julian/Gregorian calendar switching on 15 October 1582 (default).</li>
+        <li><code>proleptic_gregorian</code>: Gregorian leap-year rules extended across all dates (ERA5 and many CMIP6 models).</li>
+        <li><code>noleap</code> (alias <code>365_day</code>): Fixed 365-day year without 29 February (CESM, NorESM, GFDL, etc.).</li>
+        <li><code>360_day</code>: Idealized 360-day year of twelve 30-day months (UKESM, HadGEM, etc.).</li>
+        <li><code>all_leap</code> (alias <code>366_day</code>): Fixed 366-day year where every year includes 29 February.</li>
+        <li><code>julian</code>: Strict four-year leap cycle without century exceptions.</li>
+      </ul>
+      <p>
+        Non-CF timestamps are decoded automatically or via TOML <code>[axes.t].time_format</code>:
+      </p>
+      <ul>
+        <li><strong>Coded numeric dates:</strong> <code>yyyymmdd</code> (e.g., <code>19800720</code>), <code>yyyymmddhh</code> (<code>1980072006</code>), <code>yyyymmddhhmm</code>, <code>yyyymmddhhmmss</code>, and CDO fractional days <code>day as %Y%m%d.%f</code>.</li>
+        <li><strong>Character and string dates:</strong> ISO-8601 (<code>YYYY-MM-DD[T| |_HH:MM[:SS][Z]]</code>), slash-delimited dates (<code>YYYY/MM/DD</code>), and compact digit strings (<code>YYYYMMDDHH</code>).</li>
+        <li><strong>Single-snapshot fallbacks:</strong> Operational snapshot files without a time coordinate fall back to global time attributes (<code>valid_time</code>, <code>forecast_time</code>, or <code>initial_time</code> + <code>step</code>) and filename datetime patterns.</li>
+      </ul>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SECTION 7: DIAGNOSTICS & TOML OVERLAY SCHEMA V1                    -->
+    <!-- ================================================================== -->
+    <section id="diagnostics-toml">
+      <h2>7. Metadata Diagnostics and TOML Overlay Schema (Experimental) <a class="anchor" href="#diagnostics-toml">#</a></h2>
+      <div class="caution">
+        <p>
+          <strong>Experimental status:</strong> All TOML-related features—overlay descriptors (<code>-d</code>), sample profiles (<code>-p</code>, <code>extends</code>), and TOML emission (<code>--emit-toml</code>, <code>:export-toml</code>)—are currently experimental in <code>ncvi 0.3.x</code>. They have not yet been tested across a wide range of operational datasets, and both their syntax and functional behavior may change incompatibly in future versions. Always inspect <code>--diagnose</code>, <code>:i @axes</code>, and <code>:i @diag</code> to verify resolved coordinates, units, and missing-value masking directly on your files.
+        </p>
+      </div>
+
+      <h3 id="diag-auditor">7.1 Two-Stage Metadata and Slice Auditor <a class="anchor" href="#diag-auditor">#</a></h3>
+      <p>
+        <code>ncvi --diagnose</code> (and in-window <code>:diagnose</code> / <code>:i @diag</code>) pairs static header inspection with a dynamic check over representative slice values, classifying every finding as either unresolved (<code>[UNKNOWN]</code>) or contradictory (<code>[MISMATCH]</code>):
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Check</th>
+              <th>Severity and Trigger</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="5"><strong>Stage 1: Header, Coordinate &amp; Overlay Audit</strong></td>
+              <td>Unmapped dimensions or missing horizontal coordinates</td>
+              <td><code>[UNKNOWN]</code> — A dimension cannot be assigned unambiguously to a logical axis or no geographic/projected grid can be established (falls back safely to 0-based index coordinates).</td>
+            </tr>
+            <tr>
+              <td>Unrecognized time coordinate encoding</td>
+              <td><code>[UNKNOWN]</code> — A time dimension exists without CF <code>since</code> units or recognizable numeric/string timestamps.</td>
+            </tr>
+            <tr>
+              <td>Non-monotonic 1D coordinate vectors</td>
+              <td><code>[MISMATCH]</code> — A 1D <code>x</code>, <code>y</code>, <code>z</code>, or <code>t</code> coordinate reverses direction or contains duplicate segments.</td>
+            </tr>
+            <tr>
+              <td>CRS origin vs. first-grid-point discrepancy</td>
+              <td><code>[MISMATCH]</code> — Declared projection false origin disagrees with global <code>first_lat</code>/<code>first_lon</code> attributes, triggering automatic corner re-anchoring.</td>
+            </tr>
+            <tr>
+              <td>TOML overlay typos and target mismatches</td>
+              <td><code>[MISMATCH]</code> — An applied TOML descriptor names a dimension or variable absent from the file (reported explicitly alongside available candidates rather than ignored).</td>
+            </tr>
+            <tr>
+              <td rowspan="3"><strong>Stage 2: Representative Slice Audit</strong></td>
+              <td>Undeclared sentinel fill values</td>
+              <td><code>[MISMATCH]</code> — No <code>_FillValue</code> / <code>missing_value</code> attribute is declared, yet extreme sentinel values (<code>-9999</code>, <code>-999</code>, <code>-8888</code>, <code>9999</code>, <code>1e20</code>, <code>9.96921e36</code>) appear detached from the physical distribution.</td>
+            </tr>
+            <tr>
+              <td><code>units</code> vs. observed value range contradiction</td>
+              <td><code>[MISMATCH]</code> — Declared units disagree with actual sample magnitudes (e.g., <code>units = "K"</code> while values lie in a Celsius <code>-60..60</code> range).</td>
+            </tr>
+            <tr>
+              <td>All-<code>NaN</code> slice warning</td>
+              <td><code>[MISMATCH]</code> — Representative slice contains zero valid samples (typically caused by misconfigured <code>valid_min</code>/<code>valid_max</code> or <code>fill_value</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4><code>--diagnose --json</code> Output Structure</h4>
+      <p>
+        <code>ncvi --diagnose --json &lt;FILE&gt;</code> emits a single JSON object containing dataset paths, storage format, resolved grid and axis summaries, severity counts, and structured diagnostic entries (severity, category, target symbol, message, and suggested TOML fix) for automated ingestion pipelines.
+      </p>
+
+      <h3 id="precedence">7.2 Five-Level Precedence and Profile Search Order <a class="anchor" href="#precedence">#</a></h3>
+      <p>
+        <code>ncvi</code> never auto-discovers arbitrary <code>.toml</code> files in the current directory. Metadata merges deterministically from lowest to highest priority:
+      </p>
+      <ol>
+        <li><strong>Source file metadata:</strong> Native NetCDF/Zarr dimensions, coordinate variables, and CF attributes.</li>
+        <li><strong>Profile (<code>-p</code> / <code>--profile</code>):</strong> User profile TOML or bundled sample profile (<code>era5</code>, <code>cmip6</code>).</li>
+        <li><strong>Explicit descriptor (<code>-d</code> / <code>--descriptor</code> or positional <code>file.toml</code>):</strong> Dataset-specific overlay.</li>
+        <li><strong>CLI override flags:</strong> <code>--griddes</code>, <code>--proj</code>, <code>--var</code>, <code>--expr</code>, <code>--time</code>, <code>--level</code>, <code>--cmap</code>, <code>--concat-axis</code>.</li>
+        <li><strong>Interactive Ex commands:</strong> Startup <code>-c</code> pipelines and live commands (<code>:sel</code>, <code>:d</code>, <code>:set</code>).</li>
+      </ol>
+
+      <p>
+        Bare profile names passed to <code>-p &lt;NAME&gt;</code> (or <code>extends</code>) resolve against the first matching <code>&lt;NAME&gt;.toml</code> across these locations (inspectable via <code>ncvi --list-profiles</code>):
+      </p>
+      <ol>
+        <li><code>$NCVI_PROFILE_DIR</code> directories (in <code>:</code>-separated order).</li>
+        <li><code>~/.config/ncvi/profiles/</code> (placing <code>era5.toml</code> here overrides the bundled <code>era5</code> sample profile).</li>
+        <li>Executable-relative paths: <code>&lt;exe_dir&gt;/profiles/</code>, macOS app bundle resources <code>ncvi.app/Contents/Resources/profiles/</code>, and <code>&lt;exe_dir&gt;/../profiles/</code>.</li>
+        <li><code>./profiles/</code> in the current working directory.</li>
+        <li>Compile-time embedded sample profiles: <code>builtin:era5</code> and <code>builtin:cmip6</code>.</li>
+      </ol>
+
+      <h3 id="toml-schema">7.3 TOML v1 Overlay Schema Reference <a class="anchor" href="#toml-schema">#</a></h3>
+      <p>
+        Every field in a TOML descriptor is optional (partial overlay), so you only specify attributes missing or wrong in the source dataset. Setting any string mapping field to <code>"unknown"</code> (or <code>"?"</code>) marks it explicitly unresolved: <code>ncvi</code> falls back safely to index coordinates rather than searching for a variable literally named <code>"unknown"</code>, and keeps the item visible in <code>:i @diag</code>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Table and Key</th>
+              <th>Type</th>
+              <th>Accepted Values and Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>version</code></td>
+              <td>integer</td>
+              <td>Schema version tag (<code>1</code>).</td>
+            </tr>
+            <tr>
+              <td><code>description</code></td>
+              <td>string</td>
+              <td>One-line summary displayed in <code>--list-profiles</code> and <code>:i @diag</code>.</td>
+            </tr>
+            <tr>
+              <td><code>extends</code></td>
+              <td>string or string[]</td>
+              <td>Parent profile name(s) or relative TOML path(s) to inherit from (e.g., <code>"era5"</code> or <code>["cmip6", "site_base.toml"]</code>; earlier entries take precedence).</td>
+            </tr>
+            <tr>
+              <td><code>[dataset].title</code></td>
+              <td>string</td>
+              <td>Window title override for the dataset.</td>
+            </tr>
+            <tr>
+              <td><code>[dataset].files</code></td>
+              <td>string[]</td>
+              <td>Target file paths or glob patterns (relative to the TOML file's directory). Omit in reusable <code>-p</code> profiles.</td>
+            </tr>
+            <tr>
+              <td><code>[dataset].format</code></td>
+              <td>string</td>
+              <td><code>"auto"</code> (default), <code>"netcdf"</code>, or <code>"zarr"</code>.</td>
+            </tr>
+            <tr>
+              <td><code>[dataset].concat_axis</code></td>
+              <td>string</td>
+              <td>Default multi-file combination mode: <code>"auto"</code>, <code>"time"</code> (<code>"t"</code>), <code>"ensemble"</code> (<code>"ens"</code>, <code>"e"</code>, <code>"member"</code>), or <code>"buffers"</code> (<code>"buf"</code>, <code>"buffer"</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[dataset].duplicate_time</code></td>
+              <td>string</td>
+              <td>Duplicate timestamp resolution policy: <code>"last"</code> (default), <code>"first"</code>, <code>"keep"</code>, or <code>"error"</code>.</td>
+            </tr>
+            <tr>
+              <td><code>[axes.&lt;axis&gt;].dim</code><br>(<code>&lt;axis&gt;</code> = <code>t</code>, <code>z</code>, <code>y</code>, <code>x</code>, <code>e</code>, <code>p</code>)</td>
+              <td>string or string[]</td>
+              <td>Raw file dimension name(s) mapped to this logical axis—either a single name (<code>"rec"</code>), an ordered candidate/stagger list (<code>["valid_time", "time"]</code>, <code>["xi_rho", "xi_u"]</code>), or <code>"unknown"</code>.</td>
+            </tr>
+            <tr>
+              <td><code>[axes.&lt;axis&gt;].coord</code></td>
+              <td>string</td>
+              <td>Coordinate variable name when different from <code>dim</code> (e.g., <code>dim = "Time"</code>, <code>coord = "XTIME"</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[axes.t].units</code> / <code>[axes.z].units</code></td>
+              <td>string</td>
+              <td>Override missing or erroneous coordinate <code>units</code> attributes (e.g., <code>"hours since 2020-01-01 00:00:00"</code>, <code>"hPa"</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[axes.t].calendar</code></td>
+              <td>string</td>
+              <td>CF calendar override: <code>"standard"</code>, <code>"proleptic_gregorian"</code>, <code>"noleap"</code>, <code>"360_day"</code>, <code>"all_leap"</code>, or <code>"julian"</code>.</td>
+            </tr>
+            <tr>
+              <td><code>[axes.t].time_format</code></td>
+              <td>string</td>
+              <td>Non-CF timestamp format hint: <code>"yyyymmdd"</code>, <code>"yyyymmddhh"</code>, <code>"yyyymmddhhmm"</code>, <code>"yyyymmddhhmmss"</code>, <code>"day as %Y%m%d.%f"</code>, or <code>"iso"</code>.</td>
+            </tr>
+            <tr>
+              <td><code>[axes.t].init_time</code> / <code>lead_time_dim</code></td>
+              <td>string</td>
+              <td>Forecast initialization timestamp (ISO string) and lead-time dimension name for NWP init+lead datasets.</td>
+            </tr>
+            <tr>
+              <td><code>[axes.z].positive</code></td>
+              <td>string</td>
+              <td>Vertical coordinate direction: <code>"up"</code> (altitude) or <code>"down"</code> (pressure or ocean depth; places larger values at bottom of sections).</td>
+            </tr>
+            <tr>
+              <td><code>[axes.y|x|p].stagger</code></td>
+              <td>string</td>
+              <td>Spatial grid staggering hint: <code>"none"</code>, <code>"half_cell"</code>, or <code>"arakawa_c"</code>.</td>
+            </tr>
+            <tr>
+              <td><code>[grid].grid_type</code></td>
+              <td>string</td>
+              <td>Horizontal geometry class: <code>"regular_lat_lon"</code>, <code>"projected"</code>, <code>"curvilinear"</code>, <code>"unstructured"</code>, or <code>"point_cloud"</code>.</td>
+            </tr>
+            <tr>
+              <td><code>[grid].lon_var</code> / <code>lat_var</code></td>
+              <td>string</td>
+              <td>Explicit 1D, 2D, or 3D longitude and latitude coordinate variable names (e.g., <code>"XLONG"</code> / <code>"XLAT"</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[grid].crs_var</code></td>
+              <td>string</td>
+              <td>Non-standard CF <code>grid_mapping</code> / CRS variable name inside the file (alias <code>grid_mapping_var</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[grid].proj</code></td>
+              <td>string</td>
+              <td>PROJ.4 projection string or EPSG shortcut (e.g., <code>"EPSG:5179"</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[grid].griddes_file</code></td>
+              <td>string</td>
+              <td>Path to external CDO <code>griddes</code> text file (resolved relative to the TOML descriptor).</td>
+            </tr>
+            <tr>
+              <td><code>[grid].id_var</code></td>
+              <td>string</td>
+              <td>Station or point identifier variable for unstructured point clouds (alias <code>station_var</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[grid].lon_convention</code></td>
+              <td>string</td>
+              <td>Longitude wrapping convention hint: <code>"pm180"</code> (<code>-180..180</code>) or <code>"0_360"</code> (<code>0..360</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[variables.&lt;NAME&gt;].alias</code></td>
+              <td>string</td>
+              <td>Short alias usable in <code>/</code> search, <code>--var</code>, and <code>:d</code> expressions (e.g., <code>[variables.VAR_2T] alias = "t2m"</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[variables.&lt;NAME&gt;].long_name</code> / <code>units</code></td>
+              <td>string</td>
+              <td>Override display description or physical units string.</td>
+            </tr>
+            <tr>
+              <td><code>[variables.&lt;NAME&gt;].fill_value</code> / <code>missing_value</code></td>
+              <td>float (<code>f64</code>)</td>
+              <td>Override or supply undeclared missing-value sentinels (e.g., <code>-9999.0</code>, <code>1e20</code>); matching samples decode to <code>NaN</code>.</td>
+            </tr>
+            <tr>
+              <td><code>[variables.&lt;NAME&gt;].valid_min</code> / <code>valid_max</code></td>
+              <td>float (<code>f64</code>)</td>
+              <td>Physical lower and upper validity bounds; out-of-range samples decode to <code>NaN</code>.</td>
+            </tr>
+            <tr>
+              <td><code>[variables.&lt;NAME&gt;].scale_factor</code> / <code>add_offset</code></td>
+              <td>float (<code>f64</code>)</td>
+              <td>Override linear unpacking coefficients (<code>raw * scale_factor + add_offset</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[variables.&lt;NAME&gt;].stagger_axis</code></td>
+              <td>string</td>
+              <td>Logical axis along which this variable is staggered (<code>"x"</code>, <code>"y"</code>, <code>"z"</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[variables.&lt;NAME&gt;].dims</code></td>
+              <td>string[]</td>
+              <td>Explicit ordered logical axes when raw variable dimension names are ambiguous (e.g., <code>["t", "z", "y", "x"]</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[variables.&lt;NAME&gt;].is_coordinate</code></td>
+              <td>boolean</td>
+              <td><code>true</code> hides an auxiliary variable (such as ERA5 <code>expver</code>) from the plottable list; <code>false</code> forces inclusion of a variable otherwise treated as a coordinate.</td>
+            </tr>
+            <tr>
+              <td><code>[defaults].variable</code></td>
+              <td>string</td>
+              <td>Initial variable (or alias) displayed on open.</td>
+            </tr>
+            <tr>
+              <td><code>[defaults].colormap</code></td>
+              <td>string</td>
+              <td>Initial colormap (<code>"viridis"</code>, <code>"turbo"</code>, <code>"rdbu"</code>, <code>"plasma"</code>, <code>"gray"</code>).</td>
+            </tr>
+            <tr>
+              <td><code>[defaults].vmin</code> / <code>vmax</code></td>
+              <td>float (<code>f32</code>)</td>
+              <td>Initial locked colorbar minimum and maximum bounds.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <span>ncvi 0.3.0 Reference Manual (macOS) — Copyright (C) 2026 Jonghun Jin</span>
+      <span>Licensed under GPL-3.0-only</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themeBtn = document.getElementById('themeBtn');
+    var sidebar = document.getElementById('sidebar');
+    var tocToggle = document.getElementById('tocToggle');
+    var tocFilter = document.getElementById('tocFilter');
+    var tocList = document.getElementById('tocList');
+
+    try {
+      var saved = localStorage.getItem('ncvi-manual-theme');
+      if (saved === 'light' || saved === 'dark') {
+        root.setAttribute('data-theme', saved);
+      }
+    } catch (_) {}
+
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        var current = root.getAttribute('data-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var next = current
+          ? (current === 'dark' ? 'light' : 'dark')
+          : (prefersDark ? 'light' : 'dark');
+        root.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('ncvi-manual-theme', next);
+        } catch (_) {}
+      });
+    }
+
+    if (tocToggle && sidebar) {
+      tocToggle.addEventListener('click', function () {
+        var isCollapsed = sidebar.classList.toggle('collapsed');
+        tocToggle.setAttribute('aria-expanded', String(!isCollapsed));
+      });
+    }
+
+    if (tocFilter && tocList) {
+      var topItems = Array.prototype.slice.call(tocList.children);
+      tocFilter.addEventListener('input', function () {
+        var q = tocFilter.value.trim().toLowerCase();
+        topItems.forEach(function (li) {
+          if (!q) {
+            li.style.display = '';
+            Array.prototype.forEach.call(li.querySelectorAll('li'), function (sub) {
+              sub.style.display = '';
+            });
+            return;
+          }
+          var topLink = li.querySelector(':scope > a');
+          var topMatch = topLink && topLink.textContent.toLowerCase().indexOf(q) !== -1;
+          var anySubMatch = false;
+          Array.prototype.forEach.call(li.querySelectorAll('.toc-sub li'), function (sub) {
+            var m = sub.textContent.toLowerCase().indexOf(q) !== -1;
+            sub.style.display = (m || topMatch) ? '' : 'none';
+            if (m) anySubMatch = true;
+          });
+          li.style.display = (topMatch || anySubMatch) ? '' : 'none';
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === '/' && document.activeElement !== tocFilter) {
+          e.preventDefault();
+          if (sidebar && sidebar.classList.contains('collapsed')) {
+            sidebar.classList.remove('collapsed');
+          }
+          tocFilter.focus();
+          tocFilter.select();
+        } else if (e.key === 'Escape' && document.activeElement === tocFilter) {
+          tocFilter.value = '';
+          tocFilter.dispatchEvent(new Event('input'));
+          tocFilter.blur();
+        }
+      });
+    }
+
+    if ('IntersectionObserver' in window && tocList) {
+      var links = Array.prototype.slice.call(tocList.querySelectorAll('a[href^="#"]'));
+      var linkById = {};
+      links.forEach(function (a) {
+        linkById[a.getAttribute('href').slice(1)] = a;
+      });
+      var targets = Object.keys(linkById)
+        .map(function (id) { return document.getElementById(id); })
+        .filter(Boolean);
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            links.forEach(function (a) { a.classList.remove('active'); });
+            var activeLink = linkById[entry.target.id];
+            if (activeLink) activeLink.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-10% 0px -78% 0px', threshold: 0 });
+
+      targets.forEach(function (el) { observer.observe(el); });
+    }
+  })();
+</script>
+</body>
+</html>
