@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ncvi (NetCDF Visualizer)</title>
+  <meta name="description" content="ncvi는 네이티브 GPU(macOS Metal, Windows DirectX/WARP) 위에서 동작하는 대화형 NetCDF 시각화 도구이다. 두 글자 덜치고, 마우스 안쓰기.">
+  <link rel="canonical" href="https://jonghun.github.io/ncvi/ko/">
+  <meta property="og:title" content="ncvi (NetCDF Visualizer)">
+  <meta property="og:description" content="두 글자 덜치고, 마우스 안쓰기. 네이티브 GPU 기반 대화형 NetCDF 시각화 도구.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jonghun.github.io/ncvi/ko/">
+  <meta property="og:image" content="https://jonghun.github.io/ncvi/assets/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('ncvi-manual-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="../assets/ncvi.svg" alt="ncvi 아이콘" width="26" height="26">
+        <span>ncvi</span>
+        <span class="brand-version">v0.3.0</span>
+      </a>
+      <nav class="header-nav" aria-label="주요 탐색">
+        <a href="#design">설계</a>
+        <a href="#who">대상 사용자</a>
+        <a href="#download">다운로드</a>
+        <a href="#docs">문서</a>
+        <a href="https://github.com/jonghun/ncvi" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="header-controls">
+        <a class="icon-btn" href="../" lang="en" hreflang="en">English</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="라이트/다크 테마 전환">테마</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>ncvi <span class="title-sub">(NetCDF Visualizer)</span></h1>
+        <p class="hero-tagline">두 글자 덜치고, 마우스 안쓰기.</p>
+        <p class="hero-lead">
+          <code>ncvi</code>는 네이티브 GPU(macOS Metal, Windows DirectX/WARP) 위에서 동작하는 대화형 NetCDF 시각화 도구이다. 터미널이나 탐색기에서 파일을 바로 열고 키보드만으로 다차원 격자 또는 비정형 지점 자료를 탐색한다(Zarr 형식도 지원).
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/jonghun/ncvi/releases/tag/macos-v0.3.0" target="_blank" rel="noopener">macOS 다운로드</a>
+          <a class="btn btn-primary" href="https://github.com/jonghun/ncvi/releases/tag/windows-v0.3.0" target="_blank" rel="noopener">Windows 다운로드</a>
+          <a class="btn" href="#docs">온라인 매뉴얼</a>
+          <a class="btn btn-ghost" href="https://github.com/jonghun/ncvi" target="_blank" rel="noopener">GitHub</a>
+        </div>
+
+        <figure class="shot shot-hero">
+          <div class="shot-frame">
+            <img src="../screenshots/formula_anomaly.png" alt="744시간 ERA5 자료에서 850 hPa 기온 아노말리(:d anom_t(t))를 고정 rdbu 컬러맵, 내장 해안선, 실시간 HUD와 함께 표시한 ncvi 화면">
+          </div>
+          <figcaption>ERA5 7월 850 hPa 기온 아노말리(<code>:d anom_t(t)</code>). 임시 파일 없이 한 달 평균 대비 편차를 바로 계산해 그리며, 내장 해안선·경위도선과 하단 상태줄이 함께 표시된다.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="design">
+      <div class="container prose">
+        <h2>배경과 설계</h2>
+
+        <p>
+          기상/기후 자료를 다루다 보면 분석 코드를 짜기 전에 파일을 열어 눈으로 확인해야 할 때가 많다. 자료의 공간영역과 시간축이 의도한 대로인지, 강수량 패턴이 어떻게 나타나는지, 전선을 가로지르는 연직 구조가 어떻게 생겼는지 살피는 일이다. 이때 필요한 도구는 텍스트 파일에서 <code>vi</code>와 <code>awk</code>가 맡는 역할과 비슷하다. 지체 없이 열리고, 손에 익은 키 조작과 짧은 명령만으로 원하는 시공간을 훑으며 간단한 계산까지 곧장 확인할 수 있어야 한다.
+        </p>
+
+        <p>
+          오랫동안 쓰여 온 <code>ncview</code>는 가볍고 빠르지만 macOS에서는 X11, Windows에서는 WSL이나 별도 X11 서버가 필요하고, 간단한 유도 물리량을 보려 해도 임시 파일을 먼저 만들어야 한다. GrADS는 현재 개발이 중단되어 레거시 코드를 유지하기 어렵고, Python(<code>xarray</code>, <code>matplotlib</code>, <code>iris</code>)은 스크립트를 작성하는 순간 탐색의 호흡이 끊긴다. <code>ncvi</code>는 이 빈자리를 메운다. 키보드만으로 운용하는 Vim 스타일 인터페이스에 GrADS의 명령 기반 분석 방식을 일부 가져왔으며, 한 가지 일을 잘하고 숨은 동작 없이 다른 도구와 이어지는 Unix 설계 철학을 따른다.
+        </p>
+
+        <div class="figure-pair">
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="../screenshots/xsec_oblique.png" alt="상단 2차원 지도 커서와 동기화된 27개 기압면 대각선 비습 연직 단면(:d q * 1000)">
+            </div>
+            <figcaption>동아시아를 비스듬히 가로지르는 비습(g/kg) 연직 단면(<code>:d q * 1000</code>, <code>1000–100 hPa</code>). 아래 단면 창에서 커서를 옮기면 위쪽 지도 절단선 위 위치도 함께 움직인다.</figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="../screenshots/ts_selection.png" alt="이질 격자 CMIP6 18개 모델 다중 버퍼(EC-Earth3)에서 한반도 36개 격자점 선택과 31,411일 SSP2-4.5 시계열을 함께 표시한 화면">
+            </div>
+            <figcaption>격자 해상도가 다른 CMIP6 18개 모델(SSP2-4.5)을 함께 연 상태에서, <code>EC-Earth3</code>의 한반도 영역을 골라 2015–2100년 일 최고기온 시계열을 동시에 확인한다.</figcaption>
+          </figure>
+        </div>
+
+        <div class="principles">
+          <article class="principle">
+            <h3>지연 없는 대용량 탐색</h3>
+            <p>시작 시 메타데이터와 현재 슬라이스만 읽어 수십 GB 자료도 바로 연다. 해안선 데이터를 내장하고 컬러맵 변경 시 I/O를 최소화하며, <code>hypot(u10, v10)</code> 같은 수식과 수천 스텝의 아노말리도 슬라이스 스트리밍으로 메모리를 늘리지 않고 계산한다.</p>
+          </article>
+
+          <article class="principle">
+            <h3>영역 선택과 화면 자르기의 분리</h3>
+            <p>전체 기압계 맥락을 둔 채 선택 영역의 통계와 시계열을 볼 수 있도록, 데이터를 사각 픽셀이 아닌 좌표 지점의 서브셋으로 다룬다. 선택(<code>:sel</code>, <code>:isel</code>, <code>v</code>)과 동작(<code>:zoom</code>, <code>:i @sel</code>, <code>:ts</code>)을 분리해 비정형·비격자 자료까지 같은 흐름으로 확장한다.</p>
+          </article>
+
+          <article class="principle">
+            <h3>원본 무수정 진단과 도구 연계</h3>
+            <p>CF 규약이 어긋난 파일은 임의로 추측하거나 원본을 고치지 않고 TOML 보조 디스크립터<em>(experimental)</em>로 진단·조정한다. 출판용 도면은 Matplotlib·Cartopy, 일괄 처리는 CDO·NCO에 맡기고 <code>ncvi</code>는 CSV·NetCDF 내보내기(macOS에서는 Unix 파이프)로 깔끔히 인계한다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="who">
+      <div class="container prose">
+        <h2>어떤 사용자에게 맞을까</h2>
+
+        <p>
+          NetCDF 생태계에는 현재 관리되고 있는 검증된 도구들이 이미 존재한다. NetCDF, GRIB 등 여러 파일 형식과 지도 투영법을 지원하고 학습 없이 직관적으로 마우스 조작이 가능한 <strong>Panoply</strong>가 대표적이다. Python을 기반으로 하되 그림 한 장씩 코드를 작성하지 않고 GUI로도 살피고 싶다면 <strong><code>ncvue</code></strong>를 선택할 수 있다. GIS 도구에 익숙하다면 <strong>QGIS</strong>, 3D 볼륨 형식 데이터의 가시화에는 <strong>ParaView</strong>와 <strong>VAPOR</strong>가 자리잡고 있다.
+        </p>
+
+        <p><code>ncvi</code>는 이 도구들을 대신하려는 만능 도구가 아니다. 대신 다음과 같은 작업 방식이 익숙한 사용자에게 잘 맞는다.</p>
+
+        <ul>
+          <li>수시로 NetCDF(또는 Zarr) 파일을 열어 확인해야 해서, X11/JVM/Python 의존성 없이 macOS와 Windows에서 곧바로 켜지는 네이티브 앱을 찾는 경우</li>
+          <li>마우스로 메뉴와 대화상자를 오가기보다 <code>vi</code>, <code>awk</code>처럼 키보드와 명령줄로 데이터를 다루는 편이 손에 익은 경우</li>
+          <li>단순한 2차원 지도 보기를 넘어 간단한 진단변수, 영역 통계, 연직 단면, 시계열까지 작업 흐름을 끊지 않고 한 자리에서 확인하고 싶은 경우</li>
+          <li>메타데이터가 조금씩 어긋난 모델 자료를 자주 다루며, 소프트웨어가 임의로 추측해 보여주기보다 불일치를 분명히 짚어 주길 원하는 경우</li>
+        </ul>
+
+        <p class="callout">
+          아직 <code>0.3</code> 버전인 만큼 계획 대비 구현 범위를 현재 좁혀 두고 있다. 그러나 위에서 열거한 스타일이 맞지 않는다면 기능을 떠나서 기존 도구들이 훨씬 나은 선택이다. 반대라면 <code>ncvi</code>가 그 자리에 어울린다.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="container">
+        <h2>다운로드 및 빠른 실행</h2>
+
+        <div class="download-grid">
+          <article class="dl-card">
+            <div class="dl-head">
+              <h3>macOS</h3>
+              <span class="dl-arch">Apple Silicon &middot; Metal</span>
+            </div>
+            <p>필요한 라이브러리가 모두 포함된 <code>ncvi.app</code>(<code>.dmg</code> / <code>.tar.gz</code>)으로 배포되어 Homebrew나 Conda 없이 바로 실행된다.</p>
+            <div class="dl-actions">
+              <a class="btn btn-primary" href="https://github.com/jonghun/ncvi/releases/tag/macos-v0.3.0" target="_blank" rel="noopener">macos-v0.3.0 다운로드</a>
+              <a class="btn" href="../manuals/macos/ko/">온라인 매뉴얼</a>
+            </div>
+            <div class="dl-sub">
+              <span class="dl-sub-label">터미널 CLI 연결 (선택)</span>
+              <pre><code>ln -sf /Applications/ncvi.app/Contents/MacOS/ncvi ~/.local/bin/ncvi
+ncvi -p era5 era5_inst_198007.nc</code></pre>
+            </div>
+            <details class="dl-details">
+              <summary>첫 실행 시 Gatekeeper 안내 (미서명 빌드)</summary>
+              <p><code>ncvi.app</code>을 우클릭 → <strong>열기</strong>로 실행하거나 터미널에서 <code>xattr -dr com.apple.quarantine /Applications/ncvi.app</code>을 실행한다.</p>
+            </details>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-head">
+              <h3>Windows</h3>
+              <span class="dl-arch">x86_64 &middot; DirectX 12 / WARP</span>
+            </div>
+            <p>Win32 세션 런처와 탐색기 드래그 앤 드롭을 지원하는 무설치 포터블 <code>.zip</code>으로 배포되어 Conda, WSL, X11, VC++ 런타임 설치가 필요 없다.</p>
+            <div class="dl-actions">
+              <a class="btn btn-primary" href="https://github.com/jonghun/ncvi/releases/tag/windows-v0.3.0" target="_blank" rel="noopener">windows-v0.3.0 다운로드</a>
+              <a class="btn" href="../manuals/windows/ko/">온라인 매뉴얼</a>
+            </div>
+            <div class="dl-sub">
+              <span class="dl-sub-label">간단 사용 팁</span>
+              <p>압축 해제 후 <code>ncvi.exe</code>를 실행하거나 <code>.nc</code> 파일을 아이콘 위로 끌어다 놓는다. 실행 중 <code>Ctrl+O</code>(<code>:open</code>)로 세션을 바꾸고, 경로 없는 <code>:w</code>로 파일 저장 창을 연다.</p>
+            </div>
+            <details class="dl-details">
+              <summary>첫 실행 시 SmartScreen 안내 (미서명 빌드)</summary>
+              <p><strong>추가 정보 → 실행</strong>을 누르거나 압축 해제 전 PowerShell에서 <code>Unblock-File .\ncvi-*-windows-x86_64.zip</code>을 실행한다.</p>
+            </details>
+          </article>
+        </div>
+
+        <p class="quiet-note">
+          어느 OS에서나 창 안에서 <code>:h</code>로 도움말을 열고 <code>:q</code>(또는 <code>q</code>)로 종료한다 &middot;
+          소스 빌드: <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/ko/BUILD.md" target="_blank" rel="noopener">macOS 빌드 가이드</a> &middot;
+          <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/ko/BUILD.md" target="_blank" rel="noopener">Windows 빌드 가이드</a> &middot;
+          <a href="https://github.com/jonghun/ncvi/releases" target="_blank" rel="noopener">전체 릴리스</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="docs">
+      <div class="container">
+        <h2>문서</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>문서</th>
+                <th>한국어</th>
+                <th>English</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>macOS 레퍼런스 매뉴얼</strong> (온라인 HTML)</td>
+                <td><a href="../manuals/macos/ko/">매뉴얼 열기</a></td>
+                <td><a href="../manuals/macos/">Open Manual</a></td>
+              </tr>
+              <tr>
+                <td><strong>Windows 레퍼런스 매뉴얼</strong> (온라인 HTML)</td>
+                <td><a href="../manuals/windows/ko/">매뉴얼 열기</a></td>
+                <td><a href="../manuals/windows/">Open Manual</a></td>
+              </tr>
+              <tr>
+                <td><strong>사용자 가이드</strong> (ERA5 실습 가이드 · GitHub)</td>
+                <td>
+                  <div class="doc-links">
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/ko/USER_GUIDE.md" target="_blank" rel="noopener">macOS</a>
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/ko/USER_GUIDE.md" target="_blank" rel="noopener">Windows</a>
+                  </div>
+                </td>
+                <td>
+                  <div class="doc-links">
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/USER_GUIDE.md" target="_blank" rel="noopener">macOS</a>
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/USER_GUIDE.md" target="_blank" rel="noopener">Windows</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>TOML 프로필 및 오버레이</strong> <em>(Experimental)</em></td>
+                <td><a href="https://github.com/jonghun/ncvi/blob/main/docs/ko/PROFILES.md" target="_blank" rel="noopener">프로필 가이드</a></td>
+                <td><a href="https://github.com/jonghun/ncvi/blob/main/profiles/README.md" target="_blank" rel="noopener">Profile Guide</a></td>
+              </tr>
+              <tr>
+                <td><strong>소스 빌드 가이드</strong> (GitHub)</td>
+                <td>
+                  <div class="doc-links">
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/ko/BUILD.md" target="_blank" rel="noopener">macOS</a>
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/ko/BUILD.md" target="_blank" rel="noopener">Windows</a>
+                  </div>
+                </td>
+                <td>
+                  <div class="doc-links">
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/BUILD.md" target="_blank" rel="noopener">macOS</a>
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/BUILD.md" target="_blank" rel="noopener">Windows</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Copyright &copy; 2026 Jonghun Jin &middot; <code>GPL-3.0-only</code></span>
+      <div class="footer-links">
+        <a href="https://github.com/jonghun/ncvi" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/jonghun/ncvi/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/jonghun/ncvi/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
+        <a href="https://github.com/jonghun/ncvi/blob/main/THIRD_PARTY_NOTICES" target="_blank" rel="noopener">THIRD_PARTY_NOTICES</a>
+        <a href="https://github.com/jonghun/ncvi/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="확대 스크린샷">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="닫기">Esc / 닫기</button>
+    <img id="lightboxImg" alt="">
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+
+  <script src="../site.js" defer></script>
+</body>
+</html>

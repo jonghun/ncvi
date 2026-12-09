@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ncvi (NetCDF Visualizer)</title>
+  <meta name="description" content="ncvi is an interactive NetCDF visualizer rendered natively on the GPU (Metal on macOS, DirectX 12 / WARP on Windows). Two fewer keystrokes. No mouse required.">
+  <link rel="canonical" href="https://jonghun.github.io/ncvi/">
+  <meta property="og:title" content="ncvi (NetCDF Visualizer)">
+  <meta property="og:description" content="Two fewer keystrokes. No mouse required. Interactive GPU-accelerated NetCDF and Zarr visualizer.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jonghun.github.io/ncvi/">
+  <meta property="og:image" content="https://jonghun.github.io/ncvi/assets/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('ncvi-manual-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="./assets/ncvi.svg" alt="ncvi icon" width="26" height="26">
+        <span>ncvi</span>
+        <span class="brand-version">v0.3.0</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#design">Design</a>
+        <a href="#who">Who It's For</a>
+        <a href="#download">Download</a>
+        <a href="#docs">Docs</a>
+        <a href="https://github.com/jonghun/ncvi" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="header-controls">
+        <a class="icon-btn" href="./ko/" lang="ko" hreflang="ko">한국어</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light/dark theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>ncvi <span class="title-sub">(NetCDF Visualizer)</span></h1>
+        <p class="hero-tagline">Two fewer keystrokes. No mouse required.</p>
+        <p class="hero-lead">
+          <code>ncvi</code> is an interactive NetCDF visualizer rendered natively on the GPU (Metal on macOS, DirectX 12 / WARP on Windows). Open files straight from the terminal or file explorer, then navigate multidimensional grids and unstructured point datasets from the keyboard (Zarr is also supported).
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/jonghun/ncvi/releases/tag/macos-v0.3.0" target="_blank" rel="noopener">Download macOS</a>
+          <a class="btn btn-primary" href="https://github.com/jonghun/ncvi/releases/tag/windows-v0.3.0" target="_blank" rel="noopener">Download Windows</a>
+          <a class="btn" href="#docs">Online Manual</a>
+          <a class="btn btn-ghost" href="https://github.com/jonghun/ncvi" target="_blank" rel="noopener">GitHub</a>
+        </div>
+
+        <figure class="shot shot-hero">
+          <div class="shot-frame">
+            <img src="./screenshots/formula_anomaly.png" alt="ncvi displaying 850 hPa temperature anomaly (:d anom_t(t)) from a 744-hour ERA5 file with locked rdbu color scale, coastlines, and live HUD">
+          </div>
+          <figcaption>ERA5 July 850 hPa temperature anomaly (<code>:d anom_t(t)</code>), computed on the fly against the monthly mean on a locked <code>rdbu</code> scale, with built-in coastlines, graticules, and live cursor readouts.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="design">
+      <div class="container prose">
+        <h2>Background and Design</h2>
+
+        <p>
+          Anyone who works with weather or climate data spends a surprising amount of time just looking at files before writing analysis code—checking whether the spatial domain and time axis look right, how precipitation patterns behave, or how a front tilts with height. What you want at that moment is something close to <code>vi</code> and <code>awk</code> for scientific arrays: a tool that opens without hesitation, moves through space, height, and time by touch, and evaluates quick checks on the spot.
+        </p>
+
+        <p>
+          <code>ncview</code> has filled that role for a long time, though on macOS it runs through X11 (XQuartz), on Windows it requires WSL or an X11 server, and viewing even a simple derived field requires a temporary file first. GrADS offers fast analysis, yet its development has stalled and aging dependencies make legacy workflows hard to maintain. Python (<code>xarray</code>, <code>matplotlib</code>, <code>iris</code>) can plot anything, but writing a script just to inspect one file breaks interactive momentum. <code>ncvi</code> fills the gap between them—pairing a keyboard-only, Vim-style interface with GrADS-inspired command analysis under the Unix philosophy: one tool doing one job well, with no hidden behavior and clean command pipelines.
+        </p>
+
+        <div class="figure-pair">
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="./screenshots/xsec_oblique.png" alt="Oblique 27-level vertical cross-section of 850 hPa specific humidity (:d q * 1000) synchronized with the upper 2D map cursor">
+            </div>
+            <figcaption>Oblique specific-humidity cross-section (<code>:d q * 1000</code>, <code>1000–100 hPa</code>) across East Asia. Stepping along the transect in the lower pane tracks the matching point on the upper map.</figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-frame">
+              <img src="./screenshots/ts_selection.png" alt="18-model heterogeneous CMIP6 multi-buffer session (EC-Earth3) with a 36-point Korean Peninsula selection and 31,411-day SSP2-4.5 time series">
+            </div>
+            <figcaption>Eighteen CMIP6 SSP2-4.5 models on different grids opened together as buffers, showing a Korean Peninsula selection in <code>EC-Earth3</code> paired with its 2015–2100 daily maximum temperature time series.</figcaption>
+          </figure>
+        </div>
+
+        <div class="principles">
+          <article class="principle">
+            <h3>Lazy loading &amp; streaming math</h3>
+            <p>At startup <code>ncvi</code> reads only metadata, dimension info, and the visible slice. Coastline data is built in, colormap changes avoid redundant disk I/O, slice formulas like <code>hypot(u10, v10)</code> run immediately, and multi-thousand-step anomalies stream one slice at a time with flat memory use.</p>
+          </article>
+
+          <article class="principle">
+            <h3>Geolocated points, not pixels</h3>
+            <p>Selecting a region is not the same as cropping the screen. <code>ncvi</code> separates point-subset selection (<code>:sel</code>, <code>:isel</code>, <code>v</code>) from actions (<code>:zoom</code>, <code>:i @sel</code>, <code>:ts</code>), keeping synoptic context visible and extending cleanly to curvilinear, station, point-cloud, and mesh data.</p>
+          </article>
+
+          <article class="principle">
+            <h3>Explicit metadata &amp; Unix handoff</h3>
+            <p>Rather than silently guessing around off-spec CF headers or mutating files in place, TOML overlays <em>(experimental)</em> let you diagnose and adjust metadata explicitly. Once you spot a feature, export CSV or NetCDF—or pipe into Matplotlib, CDO, or NCO on macOS.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="who">
+      <div class="container prose">
+        <h2>Who Is ncvi For?</h2>
+
+        <p>
+          The NetCDF ecosystem already has mature, actively maintained tools. <strong>Panoply</strong> stands out for supporting multiple formats (NetCDF, GRIB, and more) and map projections with intuitive point-and-click controls and no learning curve. <strong><code>ncvue</code></strong> brings Python-based exploration into a GUI when you do not want to write code for every plot. <strong>QGIS</strong> fits GIS-centric workflows, while <strong>ParaView</strong> and <strong>VAPOR</strong> serve 3D volumetric visualization well.
+        </p>
+
+        <p><code>ncvi</code> is not an all-in-one replacement for those tools. It tends to fit people who already work like this:</p>
+
+        <ul>
+          <li>You open NetCDF (or Zarr) files frequently and want a native macOS or Windows app that starts immediately—without X11, a JVM, or a Python environment.</li>
+          <li>You are more comfortable working with data from the keyboard and command line—like <code>vi</code> and <code>awk</code>—than clicking through menus and dialog boxes.</li>
+          <li>You want to step past a plain 2D map—checking quick diagnostic fields, regional statistics, vertical transects, and time series—in one place without breaking your flow.</li>
+          <li>You regularly work with model output whose metadata is slightly off-spec, and prefer a tool that flags discrepancies plainly instead of guessing silently.</li>
+        </ul>
+
+        <p class="callout">
+          At <code>0.3</code>, the current scope is intentionally narrower than the longer-term plan. Even setting features aside, if the style above does not match how you work, the established tools will serve you much better. If it does, <code>ncvi</code> will feel right at home.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="container">
+        <h2>Download &amp; Quick Start</h2>
+
+        <div class="download-grid">
+          <article class="dl-card">
+            <div class="dl-head">
+              <h3>macOS</h3>
+              <span class="dl-arch">Apple Silicon &middot; Metal</span>
+            </div>
+            <p>Self-contained <code>ncvi.app</code> inside <code>.dmg</code> and <code>.tar.gz</code>—no Homebrew or Conda required.</p>
+            <div class="dl-actions">
+              <a class="btn btn-primary" href="https://github.com/jonghun/ncvi/releases/tag/macos-v0.3.0" target="_blank" rel="noopener">Download macos-v0.3.0</a>
+              <a class="btn" href="./manuals/macos/">Online Manual</a>
+            </div>
+            <div class="dl-sub">
+              <span class="dl-sub-label">Optional terminal symlink</span>
+              <pre><code>ln -sf /Applications/ncvi.app/Contents/MacOS/ncvi ~/.local/bin/ncvi
+ncvi -p era5 era5_inst_198007.nc</code></pre>
+            </div>
+            <details class="dl-details">
+              <summary>First launch note (unsigned Gatekeeper build)</summary>
+              <p>Right-click <code>ncvi.app</code> → <strong>Open</strong>, or run <code>xattr -dr com.apple.quarantine /Applications/ncvi.app</code>.</p>
+            </details>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-head">
+              <h3>Windows</h3>
+              <span class="dl-arch">x86_64 &middot; DirectX 12 / WARP</span>
+            </div>
+            <p>Self-contained portable <code>.zip</code> with Win32 Session Launcher and Explorer drag-and-drop—no Conda, WSL, X11, or VC++ installer required.</p>
+            <div class="dl-actions">
+              <a class="btn btn-primary" href="https://github.com/jonghun/ncvi/releases/tag/windows-v0.3.0" target="_blank" rel="noopener">Download windows-v0.3.0</a>
+              <a class="btn" href="./manuals/windows/">Online Manual</a>
+            </div>
+            <div class="dl-sub">
+              <span class="dl-sub-label">Quick keys inside the viewer</span>
+              <p>Extract and run <code>ncvi.exe</code>, or drop a <code>.nc</code> file onto it. Press <code>Ctrl+O</code> (or <code>:open</code>) to switch datasets, and bare <code>:w</code> for the Windows Save dialog.</p>
+            </div>
+            <details class="dl-details">
+              <summary>First launch note (unsigned SmartScreen build)</summary>
+              <p>Click <strong>More info → Run anyway</strong>, or run <code>Unblock-File .\ncvi-*-windows-x86_64.zip</code> before extracting.</p>
+            </details>
+          </article>
+        </div>
+
+        <p class="quiet-note">
+          Inside the window on either platform, <code>:h</code> opens help and <code>:q</code> (or <code>q</code>) quits &middot;
+          Building from source? <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/BUILD.md" target="_blank" rel="noopener">macOS Build Guide</a> &middot;
+          <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/BUILD.md" target="_blank" rel="noopener">Windows Build Guide</a> &middot;
+          <a href="https://github.com/jonghun/ncvi/releases" target="_blank" rel="noopener">All Releases</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="docs">
+      <div class="container">
+        <h2>Documentation</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>English</th>
+                <th>한국어</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>macOS Reference Manual</strong> (Online HTML)</td>
+                <td><a href="./manuals/macos/">Open Manual</a></td>
+                <td><a href="./manuals/macos/ko/">매뉴얼 열기</a></td>
+              </tr>
+              <tr>
+                <td><strong>Windows Reference Manual</strong> (Online HTML)</td>
+                <td><a href="./manuals/windows/">Open Manual</a></td>
+                <td><a href="./manuals/windows/ko/">매뉴얼 열기</a></td>
+              </tr>
+              <tr>
+                <td><strong>User Guides</strong> (ERA5 walkthrough on GitHub)</td>
+                <td>
+                  <div class="doc-links">
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/USER_GUIDE.md" target="_blank" rel="noopener">macOS</a>
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/USER_GUIDE.md" target="_blank" rel="noopener">Windows</a>
+                  </div>
+                </td>
+                <td>
+                  <div class="doc-links">
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/ko/USER_GUIDE.md" target="_blank" rel="noopener">macOS</a>
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/ko/USER_GUIDE.md" target="_blank" rel="noopener">Windows</a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>TOML Profiles &amp; Overlays</strong> <em>(Experimental)</em></td>
+                <td><a href="https://github.com/jonghun/ncvi/blob/main/profiles/README.md" target="_blank" rel="noopener">Profile Guide</a></td>
+                <td><a href="https://github.com/jonghun/ncvi/blob/main/docs/ko/PROFILES.md" target="_blank" rel="noopener">프로필 가이드</a></td>
+              </tr>
+              <tr>
+                <td><strong>Source Build Guides</strong> (on GitHub)</td>
+                <td>
+                  <div class="doc-links">
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/BUILD.md" target="_blank" rel="noopener">macOS</a>
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/BUILD.md" target="_blank" rel="noopener">Windows</a>
+                  </div>
+                </td>
+                <td>
+                  <div class="doc-links">
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/macos/ko/BUILD.md" target="_blank" rel="noopener">macOS</a>
+                    <a href="https://github.com/jonghun/ncvi/blob/main/docs/windows/ko/BUILD.md" target="_blank" rel="noopener">Windows</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Copyright &copy; 2026 Jonghun Jin &middot; <code>GPL-3.0-only</code></span>
+      <div class="footer-links">
+        <a href="https://github.com/jonghun/ncvi" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/jonghun/ncvi/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/jonghun/ncvi/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
+        <a href="https://github.com/jonghun/ncvi/blob/main/THIRD_PARTY_NOTICES" target="_blank" rel="noopener">THIRD_PARTY_NOTICES</a>
+        <a href="https://github.com/jonghun/ncvi/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged screenshot">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close">Esc / Close</button>
+    <img id="lightboxImg" alt="">
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+
+  <script src="./site.js" defer></script>
+</body>
+</html>
