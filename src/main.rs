@@ -53,7 +53,7 @@ const LONG_VERSION: &str = concat!(
     "\nThere is NO WARRANTY, to the extent permitted by law."
 );
 
-/// Native macOS Metal GPU interactive viewer for NetCDF and Zarr gridded and point datasets.
+/// NetCDF Visualizer — native GPU interactive visualizer for NetCDF and Zarr gridded and point datasets.
 #[cfg(not(target_os = "windows"))]
 #[derive(Debug, Parser)]
 #[command(name = "ncvi", version = env!("NCVI_DISPLAY_VERSION"), long_version = LONG_VERSION, about)]

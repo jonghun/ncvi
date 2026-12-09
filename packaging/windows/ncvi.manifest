@@ -5,7 +5,7 @@
       processorArchitecture="*"
       name="ncvi.ncvi.app"
       type="win32"/>
-  <description>ncvi - Native GPU Interactive Viewer for NetCDF and Zarr Datasets</description>
+  <description>ncvi (NetCDF Visualizer) - Native GPU Visualizer for NetCDF and Zarr Datasets</description>
 
   <dependency>
     <dependentAssembly>

@@ -81,7 +81,7 @@ cat > "${APP_DIR}/Contents/Resources/Credits.rtf" <<'RTF'
 {\rtf1\ansi\ansicpg1252\cocoartf2761
 {\fonttbl\f0\fnil\fcharset0 HelveticaNeue;}
 \pard\qc\f0\fs23
-Native macOS Metal GPU interactive viewer and Unix CLI tool for NetCDF-3/4 and Zarr (v2/v3) meteorological and climate datasets.\par\par
+NetCDF Visualizer \uc0\u8212  native macOS Metal GPU interactive visualizer and Unix CLI tool for NetCDF-3/4 and Zarr (v2/v3) meteorological and climate datasets.\par\par
 Author: Jonghun Jin <jonghunjin@gmail.com>\par
 {\field{\*\fldinst{HYPERLINK "https://github.com/jonghun/ncvi"}}{\fldrslt https://github.com/jonghun/ncvi}}\par\par
 \fs21

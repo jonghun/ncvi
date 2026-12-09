@@ -216,7 +216,7 @@ fn configure_windows_build(effective_version: &str, link_netcdf: bool) {
              BLOCK \"040904b0\"\n\
              BEGIN\n\
                VALUE \"CompanyName\", \"Jonghun Jin\"\n\
-               VALUE \"FileDescription\", \"ncvi - Native GPU NetCDF and Zarr Interactive Viewer\"\n\
+               VALUE \"FileDescription\", \"ncvi (NetCDF Visualizer) - Native GPU NetCDF and Zarr Visualizer\"\n\
                VALUE \"FileVersion\", \"{effective_version}\"\n\
                VALUE \"InternalName\", \"ncvi.exe\"\n\
                VALUE \"LegalCopyright\", \"Copyright (C) 2026 Jonghun Jin (GPL-3.0-only)\"\n\

@@ -242,7 +242,7 @@ fn build_about_credits() -> Retained<NSMutableAttributedString> {
 
         append_styled_segment(
             &mut credits,
-            "Native macOS Metal GPU interactive viewer and Unix CLI tool for NetCDF-3/4 and Zarr (v2/v3) meteorological and climate datasets.\n",
+            "NetCDF Visualizer — native macOS Metal GPU interactive visualizer and Unix CLI tool for NetCDF-3/4 and Zarr (v2/v3) meteorological and climate datasets.\n",
             &body_font,
             &primary_col,
             &para,
@@ -356,6 +356,7 @@ mod tests {
     fn about_credits_contains_author_license_and_repo() {
         let credits = build_about_credits();
         let plain = credits.string().to_string();
+        assert!(plain.contains("NetCDF Visualizer"));
         assert!(plain.contains(env!("CARGO_PKG_AUTHORS")));
         assert!(plain.contains("GPL-3.0-only"));
         assert!(plain.contains("NO WARRANTY"));
